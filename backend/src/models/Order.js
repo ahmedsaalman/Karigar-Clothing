@@ -77,13 +77,12 @@ const OrderSchema = new mongoose.Schema(
 );
 
 // Auto-generate orderId before saving
-OrderSchema.pre('save', function (next) {
+OrderSchema.pre('save', function () {
   if (!this.orderId) {
     const timestamp = Date.now().toString().slice(-6);
     const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
     this.orderId = `KRG-${timestamp}${random}`;
   }
-  next();
 });
 
 module.exports = mongoose.model('Order', OrderSchema);

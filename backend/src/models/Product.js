@@ -76,9 +76,8 @@ const ProductSchema = new mongoose.Schema(
 );
 
 // Auto-update inStock when stockCount changes
-ProductSchema.pre('save', function (next) {
+ProductSchema.pre('save', function () {
   this.inStock = this.stockCount > 0;
-  next();
 });
 
 module.exports = mongoose.model('Product', ProductSchema);

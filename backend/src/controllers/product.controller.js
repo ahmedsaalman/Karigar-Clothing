@@ -1,5 +1,8 @@
 const Product = require('../models/Product');
 
+// Search text is user input: escape it so "(" or "*" is matched literally
+const escapeRegex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // ── GET /api/products ────────────────────────────────────────
 // Supports: ?category=formal&search=oxford&featured=true&sort=price_asc
 const getProducts = async (req, res, next) => {
@@ -10,10 +13,8 @@ const getProducts = async (req, res, next) => {
     if (category) filter.category = category;
     if (featured === 'true') filter.featured = true;
     if (search) {
-      filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-      ];
+      const pattern = { $regex: escapeRegex(search), $options: 'i' };
+      filter.$or = [{ name: pattern }, { description: pattern }, { category: pattern }];
     }
 
     // Sort options
