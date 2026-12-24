@@ -1,6 +1,6 @@
 // src/components/Header.jsx
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useWishlistContext } from '../context/WishlistContext';
@@ -18,6 +18,8 @@ const NAV_LINKS = [
 
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCircling, setIsCircling] = useState(false);
+  const isOverBrand = useRef(false);
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlistContext();
   const { isAuthenticated, logout, user } = useAuth();
@@ -35,6 +37,18 @@ function Header() {
     return () => document.removeEventListener('keydown', onKey);
   }, [isMenuOpen]);
 
+  // Mouse only: a tap has no "leave", so on a phone the dot would never stop.
+  function handleBrandEnter(e) {
+    if (e.pointerType !== 'mouse') return;
+    isOverBrand.current = true;
+    setIsCircling(true);
+  }
+
+  // After the pointer leaves, the dot finishes its lap instead of jumping home.
+  function handleLapEnd() {
+    if (!isOverBrand.current) setIsCircling(false);
+  }
+
   async function handleLogout() {
     await logout();
     setIsMenuOpen(false);
@@ -49,7 +63,14 @@ function Header() {
       <style>{headerCSS}</style>
       <header className="hdr">
         <div className="wrap hdr__row">
-          <Link to="/" className="hdr__brand" aria-label="Libas Studio, home">
+          <Link
+            to="/"
+            className={`hdr__brand${isCircling ? ' is-circling' : ''}`}
+            aria-label="Libas Studio, home"
+            onPointerEnter={handleBrandEnter}
+            onPointerLeave={() => { isOverBrand.current = false; }}
+            onAnimationIteration={handleLapEnd}
+          >
             <Logo variant="mark" className="hdr__mark" />
             <Logo variant="wordmark" className="hdr__word" />
           </Link>
@@ -115,15 +136,46 @@ function Header() {
   );
 }
 
+// "lap" takes the dot once around the mark and back to its place, in the logo's own units.
+// It follows the outline of the letters, not a circle like the loader: a circle would hit
+// the wordmark and the top of the header. The uneven steps slow it down as it lands.
 const headerCSS = `
+  @keyframes lap {
+    0% { transform: rotate(0deg) translate(0px, 0px); }
+    5.7% { transform: rotate(15deg) translate(6px, 7px); }
+    10.2% { transform: rotate(30deg) translate(7px, 10px); }
+    14.7% { transform: rotate(45deg) translate(34px, 46px); }
+    19.7% { transform: rotate(60deg) translate(83px, 111px); }
+    24.6% { transform: rotate(75deg) translate(125px, 168px); }
+    29.1% { transform: rotate(90deg) translate(135px, 181px); }
+    33.3% { transform: rotate(105deg) translate(120px, 161px); }
+    37.3% { transform: rotate(120deg) translate(85px, 113px); }
+    41.0% { transform: rotate(135deg) translate(43px, 58px); }
+    43.8% { transform: rotate(150deg) translate(31px, 41px); }
+    46.6% { transform: rotate(165deg) translate(30px, 40px); }
+    49.3% { transform: rotate(180deg) translate(30px, 40px); }
+    52.0% { transform: rotate(195deg) translate(30px, 40px); }
+    54.7% { transform: rotate(210deg) translate(30px, 40px); }
+    57.4% { transform: rotate(225deg) translate(32px, 43px); }
+    60.6% { transform: rotate(240deg) translate(58px, 78px); }
+    64.7% { transform: rotate(255deg) translate(113px, 151px); }
+    68.8% { transform: rotate(270deg) translate(130px, 174px); }
+    73.1% { transform: rotate(285deg) translate(81px, 108px); }
+    77.3% { transform: rotate(300deg) translate(61px, 82px); }
+    81.5% { transform: rotate(315deg) translate(62px, 83px); }
+    86.2% { transform: rotate(330deg) translate(81px, 108px); }
+    91.5% { transform: rotate(345deg) translate(67px, 89px); }
+    100% { transform: rotate(360deg) translate(0px, 0px); }
+  }
+
   .hdr { position: sticky; top: 0; z-index: 100; background: var(--white); border-bottom: 1px solid var(--grey-1); }
   .hdr__row { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 
   .hdr__brand { display: flex; align-items: center; gap: 13px; color: var(--ink); flex: none; min-height: 48px; }
   .hdr__mark { height: 44px; width: auto; overflow: visible; }
   .hdr__word { height: 12px; width: auto; }
-  .hdr__brand .logo__dot { transform-box: fill-box; transform-origin: center; }
-  .hdr__brand:hover .logo__dot { animation: hop 520ms var(--ease); }
+  .hdr__brand .logo__dot { transform-origin: 453px 449px; }
+  .hdr__brand.is-circling .logo__dot { animation: lap 1600ms linear infinite; }
 
   .hdr__nav { display: flex; gap: 6px; margin-right: auto; margin-left: 12px; }
   .hdr__link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 13px; font-weight: 600; text-decoration: none; color: var(--ink); white-space: nowrap; transition: color var(--fast); }
