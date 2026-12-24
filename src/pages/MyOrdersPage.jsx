@@ -3,7 +3,7 @@
 import { Link } from 'react-router-dom';
 import ErrorMessage from '../components/ErrorMessage';
 import LazyImage from '../components/LazyImage';
-import LoadingSpinner from '../components/LoadingSpinner';
+import LogoLoader from '../components/LogoLoader';
 import Logo from '../components/Logo';
 import PaymentDetails from '../components/PaymentDetails';
 import { formatPrice } from '../components/PriceDisplay';
@@ -24,7 +24,7 @@ function MyOrdersPage() {
   const { data: orders, isLoading, error, refetch } = useFetch(getMyOrders);
   const store = useStore();
 
-  if (isLoading) return <LoadingSpinner message="Loading your orders..." />;
+  if (isLoading) return <LogoLoader message="Loading your orders..." />;
   if (error) return <ErrorMessage message={error} onRetry={refetch} />;
 
   if (orders.length === 0) {

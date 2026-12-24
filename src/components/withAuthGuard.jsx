@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import LoadingSpinner from './LoadingSpinner';
+import LogoLoader from './LogoLoader';
 
 export function withAuthGuard(Component, options = {}) {
   const { requiredRole } = options;
@@ -10,7 +10,7 @@ export function withAuthGuard(Component, options = {}) {
     const location = useLocation();
 
     if (isLoading) {
-      return <LoadingSpinner message="Checking authentication..." />;
+      return <LogoLoader message="Checking your account..." />;
     }
 
     if (!isAuthenticated) {

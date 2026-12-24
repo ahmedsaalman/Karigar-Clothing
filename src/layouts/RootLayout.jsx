@@ -6,7 +6,7 @@ import Footer from '../components/Footer';
 import BackToTop from '../components/BackToTop';
 import { Suspense, useEffect } from 'react';
 import ErrorBoundary from '../components/ErrorBoundary';
-import LoadingSpinner from '../components/LoadingSpinner';
+import LogoLoader from '../components/LogoLoader';
 
 function RootLayout() {
   const { pathname } = useLocation();
@@ -24,7 +24,7 @@ function RootLayout() {
       <Header />
       <main id="main" className="shell__main">
         <ErrorBoundary>
-          <Suspense fallback={<LoadingSpinner message="Loading..." />}>
+          <Suspense fallback={<LogoLoader type={pathname.startsWith('/products') ? 'catalogue' : 'page'} />}>
             <div key={pathname} className="shell__page">
               <Outlet />
             </div>

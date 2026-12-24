@@ -81,7 +81,7 @@ Reuse these before writing new CSS.
 
 **Forms.** `FormField` for labelled fields, or `.field` + `.field__label` + `.input`. Labels are always visible. Mark optional fields, not required ones.
 
-**Also available:** `.page-head`, `.split` (content and summary), `.rows` with `.rows__total`, `.qty`, `.swatch`, `.tag`, `PriceDisplay` / `formatPrice`, `.empty` (logo, heading, one line, one button), `LoadingSpinner`, `ErrorMessage`, `Icon`.
+**Also available:** `.page-head`, `.split` (content and summary), `.rows` with `.rows__total`, `.qty`, `.swatch`, `.tag`, `PriceDisplay` / `formatPrice`, `.empty` (logo, heading, one line, one button), `LogoLoader`, `ErrorMessage`, `Icon`.
 
 **Layout.** Wrap content in `.wrap`; use `.page` for page padding. Space sections with `--section`. Component-only layout CSS goes in the component's `<style>` string, using tokens and never raw hex values.
 
@@ -98,6 +98,7 @@ Use `src/components/Logo.jsx`. Source files are in `logo/`.
 
 - The hero stems rise and the dot drops, once. The header dot hops on hover. That is the brand motion; don't add scroll reveals or lift-on-hover.
 - Otherwise use `--fast` for feedback and `--slow` for size changes. `prefers-reduced-motion` is handled globally.
+- Loading always shows the logo, through `LogoLoader`. `type="catalogue"` (the dot circles the mark) is for products; `type="page"`, the default, is for everything else. `Preloader` is the first-visit screen. Don't add other spinners or plain "Loading" text.
 
 ## Copy
 

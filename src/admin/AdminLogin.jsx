@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import Logo from '../components/Logo';
+import LogoLoader from '../components/LogoLoader';
 import { useAuth } from '../context/AuthContext';
 import { Field } from './ui';
 import './admin.css';
@@ -14,7 +15,7 @@ export default function AdminLogin() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (isLoading) return <div className="adm adm-login"><p>Loading…</p></div>;
+  if (isLoading) return <div className="adm adm-login"><LogoLoader /></div>;
   if (user?.role === 'admin') return <Navigate to={location.state?.from || '/admin'} replace />;
 
   const submit = async (e) => {

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useTransition } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import ProductGrid from '../components/ProductGrid';
-import LoadingSpinner from '../components/LoadingSpinner';
+import LogoLoader from '../components/LogoLoader';
 import ErrorMessage from '../components/ErrorMessage';
 import Logo from '../components/Logo';
 import Icon from '../components/Icon';
@@ -139,7 +139,7 @@ function ProductsPage() {
           </select>
         </div>
 
-        {isLoading && <LoadingSpinner message="Loading shirts..." />}
+        {isLoading && <LogoLoader type="catalogue" message="Loading shirts..." />}
         {!isLoading && error && <ErrorMessage message={error} onRetry={refetch} />}
 
         {!isLoading && !error && (

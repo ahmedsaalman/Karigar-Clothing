@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import LoadingSpinner from '../components/LoadingSpinner';
+import LogoLoader from '../components/LogoLoader';
 import ErrorMessage from '../components/ErrorMessage';
 import Badge from '../components/Badge';
 import PriceDisplay, { formatPrice } from '../components/PriceDisplay';
@@ -76,7 +76,7 @@ function ProductDetailPage() {
     setTimeout(() => setAddedToCart(false), 1500);
   }
 
-  if (isLoading) return <LoadingSpinner message="Loading shirt..." />;
+  if (isLoading) return <LogoLoader type="catalogue" message="Loading shirt..." />;
   if (error || !product) return <ErrorMessage message={error || 'Product not found.'} onRetry={() => navigate(0)} />;
 
   const images = (product.images?.length ? product.images : [product.image]).map(getAssetUrl);

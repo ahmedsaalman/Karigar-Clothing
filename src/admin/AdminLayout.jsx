@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import ErrorBoundary from '../components/ErrorBoundary';
 import Logo from '../components/Logo';
+import LogoLoader from '../components/LogoLoader';
 import { useAuth } from '../context/AuthContext';
 import './admin.css';
 
@@ -26,7 +27,7 @@ export default function AdminLayout() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  if (isLoading) return <div className="adm adm-login"><p>Loading…</p></div>;
+  if (isLoading) return <div className="adm adm-login"><LogoLoader /></div>;
   if (user?.role !== 'admin') {
     return <Navigate to="/admin/login" state={{ from: location.pathname + location.search }} replace />;
   }
@@ -57,7 +58,7 @@ export default function AdminLayout() {
       </aside>
       <main className="adm-main">
         <ErrorBoundary key={location.pathname}>
-          <Suspense fallback={<div className="adm-empty"><p>Loading…</p></div>}>
+          <Suspense fallback={<LogoLoader />}>
             <Outlet />
           </Suspense>
         </ErrorBoundary>

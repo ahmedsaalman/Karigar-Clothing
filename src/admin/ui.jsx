@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import LogoLoader from '../components/LogoLoader';
 import { getAssetUrl } from '../services/apiClient';
 
 export const money = (n) => `Rs ${Math.round(n || 0).toLocaleString('en-PK')}`;
@@ -81,7 +82,7 @@ export function Card({ title, note, action, children, className = '' }) {
   );
 }
 
-export function LoadState({ loading, error, onRetry, hasData, children }) {
+export function LoadState({ loading, error, onRetry, hasData, loader, children }) {
   if (error) {
     return (
       <div className="adm-empty" role="alert">
@@ -90,7 +91,7 @@ export function LoadState({ loading, error, onRetry, hasData, children }) {
       </div>
     );
   }
-  if (!hasData) return <div className="adm-empty" aria-busy="true"><p>Loading…</p></div>;
+  if (!hasData) return <LogoLoader type={loader} />;
   return <div className={loading ? 'adm-busy' : ''} aria-busy={loading}>{children}</div>;
 }
 

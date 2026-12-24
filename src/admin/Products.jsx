@@ -84,7 +84,7 @@ export default function Products() {
       </div>
 
       <Card>
-        <LoadState {...list} hasData={!!list.data} onRetry={list.reload}>
+        <LoadState loader="catalogue" {...list} hasData={!!list.data} onRetry={list.reload}>
           {list.data?.products.length ? (
             <>
               <div className="adm-table-wrap">

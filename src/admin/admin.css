@@ -203,7 +203,7 @@
 
 /* Sign in */
 .adm-login { display: grid; place-items: center; padding: 24px 16px; background: var(--ink); }
-.adm-login > p { color: var(--white); }
+.adm-login .loader, .adm-login .loader .logo { color: var(--white); }
 .adm-login__card { display: grid; gap: 16px; width: 100%; max-width: 420px; padding: 36px; border-radius: var(--cut-lg); background: var(--white); }
 .adm-login__logo { width: 130px; margin-bottom: 6px; }
 .adm .adm-login__card > a { justify-self: start; }

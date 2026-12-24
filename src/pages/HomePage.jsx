@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import Welcome from '../components/Welcome';
 import ProductGrid from '../components/ProductGrid';
-import LoadingSpinner from '../components/LoadingSpinner';
+import LogoLoader from '../components/LogoLoader';
 import ErrorMessage from '../components/ErrorMessage';
 import Logo from '../components/Logo';
 import useFetch from '../hooks/useFetch';
@@ -46,7 +46,7 @@ function HomePage() {
           <h2>Featured shirts</h2>
           <Link to="/products" className="link">See all shirts</Link>
         </div>
-        {isLoading && <LoadingSpinner message="Loading shirts..." />}
+        {isLoading && <LogoLoader type="catalogue" message="Loading shirts..." />}
         {!isLoading && error && <ErrorMessage message={error} onRetry={refetch} />}
         {!isLoading && !error && featured && <ProductGrid products={featured.slice(0, 8)} />}
       </section>

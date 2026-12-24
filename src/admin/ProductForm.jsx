@@ -152,7 +152,7 @@ export default function ProductForm() {
     }
   };
 
-  if (id && !loaded) return <LoadState {...existing} hasData={false} onRetry={existing.reload} />;
+  if (id && !loaded) return <LoadState loader="catalogue" {...existing} hasData={false} onRetry={existing.reload} />;
 
   const price = Number(form.price);
   const was = Number(form.originalPrice);
