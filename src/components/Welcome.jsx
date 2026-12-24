@@ -3,14 +3,20 @@
 // the ا, the ب with its dot, and the ل, all standing on one baseline.
 
 import { Link } from 'react-router-dom';
+import whiteStripe from '../assets/home/model-white-stripe.jpg';
+import greenZip from '../assets/home/model-green-zip.jpg';
+import blackStripe from '../assets/home/model-black-stripe.jpg';
+import seaGreen from '../assets/home/model-sea-green.jpg';
+import brownStripe from '../assets/home/model-brown-stripe.jpg';
 import { BRAND } from '../config/brand';
 
+// Our own models only, never stock photos
 const STEMS = [
-  { src: '/catalogue/blue-compression-top-3.jpg', height: 44, position: '30% 100%' },
-  { src: '/catalogue/sand-cargo-trousers-3.jpg', height: 44, position: '40% 50%' },
-  { src: '/catalogue/light-wash-denim-jacket-3.jpg', height: 82, position: '60% 50%' },
-  { src: '/catalogue/quarter-zip-training-top-3.jpg', height: 44, position: '50% 70%', dot: true },
-  { src: '/catalogue/black-puffer-jacket-3.jpg', height: 100, position: '50% 50%' },
+  { src: whiteStripe, height: 44, position: '32% 0%' },
+  { src: greenZip, height: 44, position: '29% 0%' },
+  { src: blackStripe, height: 82, position: '53% 50%' },
+  { src: seaGreen, height: 44, position: '37% 0%', dot: true },
+  { src: brownStripe, height: 100, position: '46% 50%' },
 ];
 
 function Welcome() {
