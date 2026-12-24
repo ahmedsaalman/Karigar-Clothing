@@ -6,8 +6,10 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import useForm from '../hooks/useForm';
 import FormField from '../components/FormField';
-import withAuthGuard from '../components/withAuthGuard';
+import LoginSuggestion from '../components/LoginSuggestion';
+import LogoLoader from '../components/LogoLoader';
 import PaymentDetails from '../components/PaymentDetails';
+import { PAYMENT_METHODS, getPayTo } from '../config/payment';
 import { useAuth } from '../context/AuthContext';
 import { getAssetUrl } from '../services/apiClient';
 import { placeOrder } from '../services/orderService';
@@ -96,20 +98,14 @@ const PROVINCES = [
   { value: 'ajk', label: 'Azad Jammu & Kashmir' },
 ];
 
-const PAYMENT_METHODS = [
-  { value: 'cod', label: 'Cash on delivery' },
-  { value: 'bank', label: 'Bank transfer' },
-  { value: 'easypaisa', label: 'EasyPaisa' },
-];
-
 function CheckoutPage() {
   const {
     cartItems,
-    grandTotal,
+    cartTotal,
     cartCount,
     clearCart,
     subtotal,
-    shipping,
+    getShipping,
     discountCode,
     discountAmount,
   } = useCart();
@@ -130,9 +126,7 @@ function CheckoutPage() {
     handleSubmit,
   } = useForm({ ...INITIAL_VALUES, email: user?.email || '' }, VALIDATION_RULES);
 
-  // Bank and EasyPaisa are only offered once the admin has added the account details
-  const paymentMethods = PAYMENT_METHODS.filter(({ value }) =>
-    value === 'cod' || (value === 'bank' ? store.bankAccountNumber : store.easypaisaNumber));
+  const shipping = getShipping(values.paymentMethod);
 
   async function onSubmit(formValues) {
     try {
@@ -143,7 +137,9 @@ function CheckoutPage() {
       showSuccess('Order placed');
       window.scrollTo(0, 0);
     } catch (error) {
-      showError(error.message || 'Could not place order');
+      showError(error.status === 401
+        ? 'You were logged out. Log in again, or place the order as a guest.'
+        : error.message || 'Could not place order');
     }
   }
 
@@ -155,9 +151,10 @@ function CheckoutPage() {
           <h1>Order placed</h1>
           <p>Your order number is <strong>{order.orderId}</strong>. The total is {formatPrice(order.grandTotal)}.</p>
           <PaymentDetails method={order.paymentMethod} store={store} />
+          {!order.userId && <p>Write down your order number. You need it to ask us about this order.</p>}
           <div className="empty__actions">
-            <Link to="/orders" className="btn">See my orders</Link>
-            <Link to="/products" className="btn btn--line">Keep shopping</Link>
+            {order.userId && <Link to="/orders" className="btn">See my orders</Link>}
+            <Link to="/products" className={order.userId ? 'btn btn--line' : 'btn'}>Keep shopping</Link>
           </div>
         </div>
       </div>
@@ -189,6 +186,7 @@ function CheckoutPage() {
   return (
     <>
       <style>{checkoutCSS}</style>
+      {!user && <LoginSuggestion />}
       <div className="wrap page">
         <div className="page-head">
           <div>
@@ -229,13 +227,18 @@ function CheckoutPage() {
             <section className="panel">
               <h2>How to pay</h2>
               <div className="co__pay" role="radiogroup" aria-label="How to pay">
-                {paymentMethods.map(method => (
-                  <label key={method.value} className={`co__method ${values.paymentMethod === method.value ? 'is-on' : ''}`}>
-                    <input type="radio" name="paymentMethod" value={method.value} checked={values.paymentMethod === method.value} onChange={handleChange} />
-                    <span className="co__mark" />
-                    {method.label}
-                  </label>
-                ))}
+                {Object.entries(PAYMENT_METHODS).map(([method, label]) => {
+                  const payTo = getPayTo(method, store);
+                  const fee = getShipping(method);
+                  return (
+                    <label key={method} className={`co__method ${values.paymentMethod === method ? 'is-on' : ''}`}>
+                      <input type="radio" name="paymentMethod" value={method} checked={values.paymentMethod === method} onChange={handleChange} />
+                      <span className="co__mark" />
+                      <span className="co__label">{label} {payTo && <span className="co__payto">({payTo})</span>}</span>
+                      <span className="hint">{fee === 0 ? 'Free delivery' : `Delivery ${formatPrice(fee)}`}</span>
+                    </label>
+                  );
+                })}
               </div>
             </section>
           </div>
@@ -259,7 +262,7 @@ function CheckoutPage() {
               <div><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
               {discountCode && <div><span>Code {discountCode}</span><span>−{formatPrice(discountAmount)}</span></div>}
               <div><span>Delivery</span><span>{shipping === 0 ? 'Free' : formatPrice(shipping)}</span></div>
-              <div className="rows__total"><span>Total</span><span>{formatPrice(grandTotal)}</span></div>
+              <div className="rows__total"><span>Total</span><span>{formatPrice(cartTotal + shipping)}</span></div>
             </div>
 
             <div className="co__agree">
@@ -278,10 +281,13 @@ function CheckoutPage() {
 const checkoutCSS = `
   .co__steps { display: grid; gap: 20px; }
   .co__pay { display: grid; }
-  .co__method { display: flex; align-items: center; gap: 14px; min-height: 56px; border-bottom: 1px solid var(--grey-1); cursor: pointer; }
+  .co__method { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--grey-1); cursor: pointer; }
   .co__method:last-child { border-bottom: none; }
   .co__method input { position: absolute; opacity: 0; pointer-events: none; }
-  .co__method.is-on { font-weight: 700; }
+  .co__label { flex: 1; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+  .co__payto { display: inline-block; max-width: 100%; }
+  .co__method .hint { flex: none; }
+  .co__method.is-on .co__label { font-weight: 700; }
   .co__mark { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--grey-2); transition: border-width var(--fast), border-color var(--fast); }
   .co__method.is-on .co__mark { border: 11px solid var(--red); }
   .co__method:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -295,4 +301,10 @@ const checkoutCSS = `
   .co__agree { margin: 16px 0; }
 `;
 
-export default withAuthGuard(CheckoutPage);
+// Waits for the session check, so a logged-in customer never sees the guest popup
+function CheckoutRoute() {
+  const { isLoading } = useAuth();
+  return isLoading ? <LogoLoader message="Checking your account..." /> : <CheckoutPage />;
+}
+
+export default CheckoutRoute;

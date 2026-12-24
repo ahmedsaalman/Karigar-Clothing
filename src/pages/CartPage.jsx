@@ -19,10 +19,9 @@ function CartPage() {
     discountCode,
     discountAmount,
     cartTotal,
-    shipping,
+    getShipping,
     freeShippingThreshold,
     canAddMore,
-    grandTotal,
     removeFromCart,
     updateQuantity,
     clearCart,
@@ -34,6 +33,10 @@ function CartPage() {
 
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
+
+  // The payment method is chosen at checkout, so this shows the cash on delivery price
+  const shipping = getShipping('cod');
+  const leftForFree = freeShippingThreshold - cartTotal;
 
   // Local state for discount input
   const [discountInput, setDiscountInput] = useState('');
@@ -150,9 +153,13 @@ function CartPage() {
               )}
               <div><span>Delivery</span><span>{shipping === 0 ? 'Free' : formatPrice(shipping)}</span></div>
               {shipping > 0 && (
-                <p className="hint">Spend {formatPrice(freeShippingThreshold - cartTotal)} more and delivery is free.</p>
+                <p className="hint">
+                  {leftForFree > 0
+                    ? `Spend ${formatPrice(leftForFree)} more and delivery is free when you pay in advance.`
+                    : 'Delivery is free if you pay in advance. You choose how to pay at checkout.'}
+                </p>
               )}
-              <div className="rows__total"><span>Total</span><span>{formatPrice(grandTotal)}</span></div>
+              <div className="rows__total"><span>Total</span><span>{formatPrice(cartTotal + shipping)}</span></div>
             </div>
 
             {!discountCode && (

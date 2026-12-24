@@ -64,7 +64,7 @@ function SignUpPage() {
   if (isAuthenticated) return <Navigate to={from} replace />;
 
   return (
-    <AuthShell title="Create an account" intro="You need one to check out. It takes a minute.">
+    <AuthShell title="Create an account" intro="Follow your orders and use discount codes. It takes a minute.">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="fields">
           <FormField label="Full name" name="name" value={values.name} onChange={handleChange} onBlur={handleBlur} error={errors.name} touched={touched.name} autoComplete="name" required />

@@ -2,9 +2,24 @@
 // Where to send the money, for orders not paid in cash
 
 import { BRAND } from '../config/brand';
+import { PAYMENT_METHODS, getPayTo } from '../config/payment';
 
 function PaymentDetails({ method, store }) {
   if (method === 'cod') return null;
+  const phone = store.supportPhone || BRAND.phone;
+
+  // No bank account in Settings yet, so there is nothing to transfer to
+  if (method === 'bank' && !store.bankAccountNumber) {
+    return (
+      <>
+        <style>{payCSS}</style>
+        <div className="pay">
+          <p>Message <strong>{phone}</strong> with your order number to get the bank account details.</p>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <style>{payCSS}</style>
@@ -12,9 +27,9 @@ function PaymentDetails({ method, store }) {
         {method === 'bank' ? (
           <p>Transfer the total to:<br /><strong>{store.bankName}</strong><br />{store.bankAccountTitle}<br /><strong>{store.bankAccountNumber}</strong></p>
         ) : (
-          <p>Send the total to EasyPaisa <strong>{store.easypaisaNumber}</strong>.</p>
+          <p>Send the total to {PAYMENT_METHODS[method]} <strong>{getPayTo(method, store)}</strong>.</p>
         )}
-        <p>Then send your receipt and order number to <strong>{store.supportPhone || BRAND.phone}</strong>.</p>
+        <p>Then send your receipt and order number to <strong>{phone}</strong>.</p>
       </div>
     </>
   );

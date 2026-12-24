@@ -74,6 +74,9 @@ const placeOrder = async (req, res, next) => {
     }
 
     const { items, shippingAddress, paymentMethod, orderNotes, discountCode } = req.body;
+    if (discountCode && !req.user) {
+      throw httpError(400, 'Log in to use a discount code, or remove it from your cart');
+    }
 
     const order = await db.transaction(async (tx) => {
       const products = await tx.query(
@@ -106,11 +109,13 @@ const placeOrder = async (req, res, next) => {
       const subtotal = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
       const discountPercent = discount?.discountPercent || 0;
       const discounted = subtotal - Math.round(subtotal * (discountPercent / 100));
-      const shipping = discounted >= freeShippingThreshold ? 0 : shippingFee;
+      // Free delivery is for orders paid in advance; cash on delivery always pays the fee
+      const isFree = paymentMethod !== 'cod' && discounted >= freeShippingThreshold;
+      const shipping = isFree ? 0 : shippingFee;
 
       const { _id } = await tx.insert('orders', {
         orderId: newOrderId(),
-        userId: req.user._id,
+        userId: req.user?._id || null,
         shippingAddress: pick(shippingAddress, ADDRESS_FIELDS),
         paymentMethod,
         orderNotes: orderNotes || '',
@@ -124,7 +129,7 @@ const placeOrder = async (req, res, next) => {
       for (const [position, { product, ...item }] of orderItems.entries()) {
         await tx.insert('order_items', { ...item, orderId: _id, productId: product, position });
       }
-      await tx.query('delete from cart_items where user_id = $1', [req.user._id]);
+      if (req.user) await tx.query('delete from cart_items where user_id = $1', [req.user._id]);
       return findOrder(_id, tx);
     });
 

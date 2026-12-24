@@ -11,7 +11,7 @@ export const dateTime = (d) =>
   d ? `${date(d)}, ${new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : '–';
 export const titleCase = (s) => String(s || '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-export const PAYMENT_METHODS = { cod: 'Cash on delivery', bank: 'Bank transfer', easypaisa: 'EasyPaisa' };
+export { PAYMENT_METHODS } from '../config/payment';
 export const PROVINCES = {
   sindh: 'Sindh', punjab: 'Punjab', kpk: 'Khyber Pakhtunkhwa', balochistan: 'Balochistan',
   islamabad: 'Islamabad', gilgit: 'Gilgit-Baltistan', ajk: 'Azad Kashmir',

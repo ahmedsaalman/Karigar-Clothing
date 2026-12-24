@@ -40,7 +40,7 @@ function HomePage() {
 
       <section className="wrap terms">
         <p>
-          Delivery is free over <strong>{formatPrice(store.freeShippingThreshold)}</strong>. Pay <strong>cash at your door</strong>.
+          Pay in advance and delivery is free from <strong>{formatPrice(store.freeShippingThreshold)}</strong>, or pay <strong>cash at your door</strong>.
           Wrong size? Exchange it within <strong>14 days</strong>.
         </p>
       </section>

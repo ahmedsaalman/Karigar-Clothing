@@ -59,7 +59,7 @@ function LoginPage() {
   if (isAuthenticated) return <Navigate to={from} replace />;
 
   return (
-    <AuthShell title="Log in" intro="Log in to check out and place your order.">
+    <AuthShell title="Log in" intro="Follow your orders and use discount codes.">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="fields">
           <FormField label="Email" name="email" type="email" value={values.email} onChange={handleChange} onBlur={handleBlur} error={errors.email} touched={touched.email} placeholder="you@example.com" autoComplete="email" required />

@@ -96,6 +96,18 @@ create table if not exists orders (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- JazzCash was added later. Checked first, so a normal start doesn't lock the table
+do $$ begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'orders'::regclass and conname = 'orders_payment_method_check'
+      and pg_get_constraintdef(oid) like '%jazzcash%'
+  ) then
+    alter table orders drop constraint if exists orders_payment_method_check;
+    alter table orders add constraint orders_payment_method_check
+      check (payment_method in ('cod', 'bank', 'easypaisa', 'jazzcash'));
+  end if;
+end $$;
 create index if not exists orders_created_at on orders (created_at desc);
 create index if not exists orders_user_id on orders (user_id, created_at desc);
 

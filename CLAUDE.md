@@ -38,4 +38,6 @@ The short version:
 ## Good to know
 
 - Browser storage keys still start with `aamadmii_`. Renaming them logs people out and clears wishlists.
-- Free delivery over Rs 5,000, otherwise Rs 250, is set in `src/context/CartContext.jsx`. If it changes, update the text on the home, product and help pages too.
+- Delivery is Rs 250. It is free from Rs 5,000 only when paid in advance (bank, EasyPaisa, JazzCash); cash on delivery always pays. The amounts are in the admin settings, the rule is in `src/context/CartContext.jsx` and `backend/src/controllers/order.controller.js`. If the rule changes, update the text on the home, product and help pages too.
+- Customers can order without an account. Login is only suggested, by `src/components/LoginSuggestion.jsx`. Discount codes need a login.
+- Payment methods are in `src/config/payment.js`. The bank account shows as XXXXX until it is added in the admin settings.

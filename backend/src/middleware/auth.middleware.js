@@ -4,19 +4,14 @@ const loadEnv = require('../config/env');
 
 const env = loadEnv();
 
+const getToken = (req) =>
+  req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.split(' ')[1]
+    : req.cookies?.[env.accessTokenCookieName];
+
 // ── Protect: verify JWT and attach user to request ──────────
 const protect = async (req, res, next) => {
-  let token;
-
-  // Check for Bearer token in Authorization header
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith('Bearer ')
-  ) {
-    token = req.headers.authorization.split(' ')[1];
-  } else if (req.cookies && req.cookies[env.accessTokenCookieName]) {
-    token = req.cookies[env.accessTokenCookieName];
-  }
+  const token = getToken(req);
 
   if (!token) {
     return res.status(401).json({ success: false, message: 'Not authorized, no token' });
@@ -41,6 +36,11 @@ const protect = async (req, res, next) => {
   }
 };
 
+// ── Guests welcome ───────────────────────────────────────────
+// Without a token req.user stays empty. An expired token still gets a 401, so
+// the website renews it and the order is saved to the customer's account.
+const optionalAuth = (req, res, next) => (getToken(req) ? protect(req, res, next) : next());
+
 // ── Admin only ───────────────────────────────────────────────
 const adminOnly = (req, res, next) => {
   if (req.user && req.user.role === 'admin') {
@@ -49,4 +49,4 @@ const adminOnly = (req, res, next) => {
   res.status(403).json({ success: false, message: 'Access denied: admin only' });
 };
 
-module.exports = { protect, adminOnly };
+module.exports = { protect, optionalAuth, adminOnly };

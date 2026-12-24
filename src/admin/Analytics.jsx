@@ -88,7 +88,7 @@ function CustomersTab({ d }) {
               <table className="adm-table">
                 <thead><tr><th>Customer</th><th className="num">Orders</th><th className="num">Spent</th></tr></thead>
                 <tbody>{c.top.map((r) => (
-                  <tr key={r._id}><td><Link to={`/admin/customers/${r._id}`}>{r.name}</Link><small>{r.email}</small></td><td className="num">{number(r.orders)}</td><td className="num">{money(r.spent)}</td></tr>
+                  <tr key={r.buyer}><td>{r._id ? <Link to={`/admin/customers/${r._id}`}>{r.name}</Link> : `${r.name} (no account)`}<small>{r.email}</small></td><td className="num">{number(r.orders)}</td><td className="num">{money(r.spent)}</td></tr>
                 ))}</tbody>
               </table>
             </div>

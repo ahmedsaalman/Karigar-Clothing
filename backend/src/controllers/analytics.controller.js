@@ -105,18 +105,24 @@ const orderStats = async (period) => {
   return { statuses, payments, weekdays };
 };
 
+// Guests have no account, so their email tells them apart
+const BUYER = `coalesce(user_id::text, lower(trim(shipping_address->>'email')))`;
+
 const customerStats = async (period) => {
   const [{ total }, buyers] = await Promise.all([
     db.one("select count(*) as total from users where role = 'customer'"),
     db.query(
-      `select b.id, b.orders, b.spent, coalesce(u.name, 'Deleted account') as name, u.email,
+      `select u.id, b.buyer, b.orders, b.spent,
+         coalesce(u.name, b.name) as name, coalesce(u.email, b.email) as email,
          b.orders > 1 or exists (
-           select 1 from orders e where e.user_id = b.id and e.created_at < $1 and e.${KEPT}
+           select 1 from orders where ${BUYER} = b.buyer and created_at < $1 and ${KEPT}
          ) as returning
        from (
-         select user_id as id, count(*) as orders, sum(grand_total) as spent
+         select ${BUYER} as buyer, count(*) as orders, sum(grand_total) as spent,
+           max(concat_ws(' ', shipping_address->>'firstName', shipping_address->>'lastName')) as name,
+           max(shipping_address->>'email') as email
          from orders where ${IN_PERIOD} and ${KEPT} group by 1
-       ) b left join users u on u.id = b.id
+       ) b left join users u on u.id::text = b.buyer
        order by b.spent desc`,
       period
     ),
@@ -136,7 +142,7 @@ const addressStats = async (period) => {
   const groupBy = (field, limit) =>
     db.query(
       `select lower(trim(shipping_address->>'${field}')) as id, count(*) as orders,
-         sum(grand_total) as revenue, count(distinct user_id) as customers,
+         sum(grand_total) as revenue, count(distinct ${BUYER}) as customers,
          round(avg(grand_total)) as average_order
        from orders where ${IN_PERIOD} and ${KEPT}
        group by 1 order by orders desc, revenue desc limit ${limit}`,

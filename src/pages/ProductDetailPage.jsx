@@ -189,8 +189,8 @@ function ProductDetailPage() {
 
             <ul className="pdp__facts">
               <li>{product.inStock ? `${product.stockCount} in stock` : 'Out of stock right now'}</li>
-              <li>Free delivery over {formatPrice(store.freeShippingThreshold)}, otherwise {formatPrice(store.shippingFee)}</li>
-              <li>Cash on delivery</li>
+              <li>Delivery {formatPrice(store.shippingFee)}, or free from {formatPrice(store.freeShippingThreshold)} when you pay in advance</li>
+              <li>Cash on delivery, bank transfer, EasyPaisa or JazzCash</li>
               <li><a className="link link--inline" href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer">Ask about this product on WhatsApp</a></li>
             </ul>
           </div>

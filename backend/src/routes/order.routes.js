@@ -8,15 +8,14 @@ const {
   updateOrderStatus,
   updateOrderDetails,
 } = require('../controllers/order.controller');
-const { protect, adminOnly } = require('../middleware/auth.middleware');
+const { protect, optionalAuth, adminOnly } = require('../middleware/auth.middleware');
 
 const router = express.Router();
 
-// All order routes require authentication
-router.use(protect);
-
+// Anyone can place an order; everything below needs an account
 router.post(
   '/',
+  optionalAuth,
   [
     body('items').isArray({ min: 1 }).withMessage('Order items are required'),
     body('items.*.productId').isUUID().withMessage('Invalid product id'),
@@ -37,11 +36,13 @@ router.post(
     body('shippingAddress.province').trim().notEmpty().withMessage('Province is required'),
     body('shippingAddress.postalCode').trim().notEmpty().withMessage('Postal code is required'),
     body('paymentMethod')
-      .isIn(['cod', 'bank', 'easypaisa'])
+      .isIn(['cod', 'bank', 'easypaisa', 'jazzcash'])
       .withMessage('Invalid payment method'),
   ],
   placeOrder
 );
+
+router.use(protect);
 router.get('/', getMyOrders);
 router.get('/admin/all', adminOnly, getAllOrders);
 router.get('/:id', getOrderById);

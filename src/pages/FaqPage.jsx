@@ -9,12 +9,17 @@ const getFaqs = store => [
   {
     id: 'delivery',
     question: 'How much is delivery, and how long does it take?',
-    answer: `Delivery is ${formatPrice(store.shippingFee)}, and free when your order is over ${formatPrice(store.freeShippingThreshold)}. We deliver within Pakistan in 3 to 5 working days.`,
+    answer: `Delivery is ${formatPrice(store.shippingFee)}. It is free from ${formatPrice(store.freeShippingThreshold)} when you pay in advance by bank transfer, EasyPaisa or JazzCash. Cash on delivery always costs ${formatPrice(store.shippingFee)}. We deliver within Pakistan in 3 to 5 working days.`,
   },
   {
     id: 'pay',
     question: 'How can I pay?',
-    answer: 'Cash on delivery, bank transfer or EasyPaisa. You choose at checkout.',
+    answer: 'Cash on delivery, bank transfer, EasyPaisa or JazzCash. You choose at checkout.',
+  },
+  {
+    id: 'account',
+    question: 'Do I need an account to order?',
+    answer: 'No. With an account you can follow your orders here and use discount codes, but you can also order as a guest.',
   },
   {
     id: 'returns',
@@ -39,7 +44,7 @@ const getFaqs = store => [
   {
     id: 'track',
     question: 'Where is my order?',
-    answer: `Sign in and open My orders to see where it is. You can also message ${BRAND.phone} on WhatsApp with your order number.`,
+    answer: `If you were logged in when you ordered, open My orders to see where it is. If not, message ${BRAND.phone} on WhatsApp with your order number.`,
   },
 ];
 

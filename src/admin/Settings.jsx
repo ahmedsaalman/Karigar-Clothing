@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useToast } from '../context/ToastContext';
 import { getRequest, putRequest, setAccessToken } from '../services/apiClient';
+import { BANK_PLACEHOLDER } from '../config/payment';
+import { BRAND } from '../config/brand';
 import { Card, Field, LoadState, PageHead, useLoad } from './ui';
 
 const NUMBERS = ['shippingFee', 'freeShippingThreshold', 'lowStockThreshold'];
@@ -50,16 +52,16 @@ export default function Settings() {
             <Card title="Shipping and stock" note="Changes apply to new orders at once.">
               <div className="adm-form adm-form--three">
                 <Field label="Shipping fee (Rs)"><input type="number" min="0" required {...text('shippingFee')} /></Field>
-                <Field label="Free shipping from (Rs)" hint="Orders of this amount or more ship free."><input type="number" min="0" required {...text('freeShippingThreshold')} /></Field>
+                <Field label="Free shipping from (Rs)" hint="Only for orders paid in advance. Cash on delivery always pays the fee."><input type="number" min="0" required {...text('freeShippingThreshold')} /></Field>
                 <Field label="Low stock warning at" hint="Pieces left before a product is flagged."><input type="number" min="0" required {...text('lowStockThreshold')} /></Field>
               </div>
             </Card>
-            <Card title="Payment details" note="Shown to customers who choose bank transfer or EasyPaisa. A method without details isn’t offered at checkout.">
+            <Card title="Payment details" note="Shown to customers at checkout.">
               <div className="adm-form">
                 <Field label="Bank"><input maxLength={80} {...text('bankName')} /></Field>
                 <Field label="Account title"><input maxLength={80} {...text('bankAccountTitle')} /></Field>
-                <Field label="Account number or IBAN"><input maxLength={60} {...text('bankAccountNumber')} /></Field>
-                <Field label="EasyPaisa number"><input maxLength={40} {...text('easypaisaNumber')} /></Field>
+                <Field label="Account number or IBAN" hint={`Customers see ${BANK_PLACEHOLDER} until you add it.`}><input maxLength={60} {...text('bankAccountNumber')} /></Field>
+                <Field label="EasyPaisa and JazzCash number" hint={`Leave empty to use ${BRAND.phone}.`}><input maxLength={40} {...text('easypaisaNumber')} /></Field>
                 <Field label="Support phone or WhatsApp" hint="Customers send their payment proof here."><input maxLength={40} {...text('supportPhone')} /></Field>
               </div>
             </Card>

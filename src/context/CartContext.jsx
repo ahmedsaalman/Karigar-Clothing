@@ -264,8 +264,9 @@ function CartProvider({ children }) {
   // Rounded the same way the order API does, so both show the same total
   const discountAmount = Math.round(subtotal * (state.discountPercent / 100));
   const cartTotal = subtotal - discountAmount;
-  const shipping = cartTotal >= freeShippingThreshold ? 0 : shippingFee;
-  const grandTotal = cartTotal + shipping;
+  // Cash on delivery always pays the fee; paying in advance is free from the threshold
+  const getShipping = method =>
+    method !== 'cod' && cartTotal >= freeShippingThreshold ? 0 : shippingFee;
 
   const isInCart = (productId, size) =>
     state.items.some(
@@ -287,9 +288,8 @@ function CartProvider({ children }) {
     subtotal,
     discountAmount,
     cartTotal,
-    shipping,
+    getShipping,
     freeShippingThreshold,
-    grandTotal,
 
     // Actions
     addToCart,

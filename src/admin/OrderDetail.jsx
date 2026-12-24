@@ -96,7 +96,9 @@ export default function OrderDetail() {
             </address>
             <p className="adm-contact"><a href={`tel:${a.phone}`}>{a.phone}</a><br /><a href={`mailto:${a.email}`}>{a.email}</a></p>
             {order.orderNotes && <p className="adm-note"><b>Customer’s note:</b> {order.orderNotes}</p>}
-            {order.user && <Link className="adm-noprint" to={`/admin/customers/${order.user._id}`}>View customer</Link>}
+            {order.user
+              ? <Link className="adm-noprint" to={`/admin/customers/${order.user._id}`}>View customer</Link>
+              : <p className="adm-noprint">Ordered without an account</p>}
           </Card>
           <Card title="Payment">
             <p>{PAYMENT_METHODS[order.paymentMethod]}</p>

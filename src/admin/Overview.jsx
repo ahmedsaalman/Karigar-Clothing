@@ -14,7 +14,7 @@ export default function Overview() {
   const tasks = t && [
     [t.pendingOrders, 'New orders to confirm', '/admin/orders?status=pending'],
     [t.toShip, 'Confirmed orders to ship', '/admin/orders?status=confirmed'],
-    [t.unpaidTransfers, 'Bank or EasyPaisa payments to check', '/admin/orders?payment=unpaid'],
+    [t.unpaidTransfers, 'Bank, EasyPaisa or JazzCash payments to check', '/admin/orders?payment=unpaid'],
     [t.lowStockCount, 'Products low or out of stock', '/admin/products?sort=stock_asc'],
   ].filter(([n]) => n > 0);
 

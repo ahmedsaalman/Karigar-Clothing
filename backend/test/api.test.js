@@ -230,6 +230,48 @@ test('store API', async (t) => {
     assert.equal((await order(customer)).data.order.shipping, 100);
   });
 
+  await t.test('takes orders from guests, and charges delivery by payment method', async () => {
+    await call('PUT', `/api/products/${product._id}`, { token: admin, body: { stockCount: 20 } });
+    const guest = { ...address, email: 'Guest@example.com' };
+    const place = async (paymentMethod, quantity, extra) =>
+      order(undefined, { paymentMethod, shippingAddress: guest, ...extra }, quantity);
+
+    // 3 x 2000 is over the 5000 for free delivery; the fee was set to 100 above
+    for (const [method, quantity, shipping] of [
+      ['cod', 3, 100], ['cod', 1, 100], ['bank', 3, 0], ['bank', 1, 100], ['easypaisa', 3, 0], ['jazzcash', 3, 0],
+    ]) {
+      const placed = await place(method, quantity);
+      assert.equal(placed.status, 201, method);
+      assert.equal(placed.data.order.userId, null);
+      assert.equal(placed.data.order.shipping, shipping, `${method} x ${quantity}`);
+      assert.equal(placed.data.order.grandTotal, 2000 * quantity + shipping);
+      assert.equal((await call('GET', `/api/orders/${placed.data.order._id}`)).status, 401);
+      assert.equal((await call('GET', `/api/orders/${placed.data.order._id}`, { token: customer })).status, 404);
+    }
+    assert.equal((await stock()).stockCount, 6);
+    assert.equal((await place('card', 1)).status, 400);
+    assert.equal((await place('cod', 1, { discountCode: 'TWICE' })).status, 400);
+    // An expired login is renewed by the website, never turned into a guest order
+    assert.equal((await order('expired')).status, 401);
+    assert.equal((await call('GET', '/api/orders')).status, 401);
+    assert.equal((await stock()).stockCount, 6);
+
+    const { customers } = (await call('GET', '/api/admin/analytics?days=7', { token: admin })).data;
+    assert.equal(customers.buyers, 2);
+    const top = customers.top.find((c) => c.email === 'Guest@example.com');
+    assert.deepEqual([top._id, top.name, top.orders], [null, 'Sara Khan', 6]);
+  });
+
+  await t.test('adds JazzCash to a database made before it', async () => {
+    await db.query('alter table orders drop constraint orders_payment_method_check');
+    await db.query(`alter table orders add constraint orders_payment_method_check
+      check (payment_method in ('cod', 'bank', 'easypaisa')) not valid`);
+    await db.connectDB();
+    await db.connectDB();
+    const placed = await order(undefined, { paymentMethod: 'jazzcash' });
+    assert.equal(placed.status, 201);
+  });
+
   await t.test('protects categories in use', async () => {
     const { categories } = (await call('GET', '/api/admin/categories', { token: admin })).data;
     const id = (slug) => categories.find((c) => c.slug === slug)._id;
