@@ -4,6 +4,8 @@ const BACKEND_URL = API_BASE_URL.replace(/\/api$/, '');
 export const getAssetUrl = (path) => {
   if (!path) return '';
   if (path.startsWith('http')) return path;
+  // Catalogue photos are part of the website (public/catalogue), not the API
+  if (path.startsWith('/catalogue/')) return path;
   // Ensure path starts with / if it's relative
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   return `${BACKEND_URL}${normalizedPath}`;

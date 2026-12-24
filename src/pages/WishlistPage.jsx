@@ -55,8 +55,8 @@ function WishlistPage() {
         <div className="empty">
           <Logo variant="mark" />
           <h1>Nothing saved yet</h1>
-          <p>Tap the heart on any shirt to keep it here for later.</p>
-          <Link to="/products" className="btn">Shop all shirts</Link>
+          <p>Tap the heart on any product to keep it here for later.</p>
+          <Link to="/products" className="btn">Shop everything</Link>
         </div>
       </div>
     );
@@ -67,7 +67,7 @@ function WishlistPage() {
       <div className="page-head">
         <div>
           <h1>Wishlist</h1>
-          <p>{wishlistItems.length} saved {wishlistItems.length === 1 ? 'shirt' : 'shirts'}</p>
+          <p>{wishlistItems.length} saved {wishlistItems.length === 1 ? 'item' : 'items'}</p>
         </div>
         <button onClick={clearWishlist} className="link">Remove all</button>
       </div>

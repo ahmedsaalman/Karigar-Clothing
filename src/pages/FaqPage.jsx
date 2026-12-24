@@ -18,22 +18,22 @@ const getFaqs = store => [
   },
   {
     id: 'returns',
-    question: 'Can I return or exchange a shirt?',
+    question: 'Can I return or exchange something?',
     answer: `Yes, within 14 days, as long as it is unworn, unwashed and still has its tags. Message us on WhatsApp at ${BRAND.phone} to start.`,
   },
   {
     id: 'fabric',
-    question: 'What are the shirts made of?',
-    answer: 'It depends on the shirt. The description on each product page tells you the fabric.',
+    question: 'What are the clothes made of?',
+    answer: `It depends on the product. Tell us which one on WhatsApp at ${BRAND.phone} and we will check the fabric for you.`,
   },
   {
     id: 'care',
-    question: 'How do I wash my shirt?',
-    answer: 'Machine wash cold on a gentle cycle with similar colours, and skip the bleach. Hang it to dry or tumble dry on low. Iron on medium while it is slightly damp.',
+    question: 'How do I wash my clothes?',
+    answer: 'Follow the care label inside each piece. If you are not sure, message us before you wash it.',
   },
   {
     id: 'tailoring',
-    question: 'Do you make shirts to measure?',
+    question: 'Do you make clothes to measure?',
     answer: `Not at the moment. If you are between sizes, send your measurements to ${BRAND.phone} on WhatsApp and we will suggest one.`,
   },
   {

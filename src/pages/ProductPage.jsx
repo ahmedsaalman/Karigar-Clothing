@@ -13,7 +13,7 @@ import useDebounce from '../hooks/useDebounce';
 import { getProducts, searchProducts } from '../services/productService';
 
 function ProductsPage() {
-  // Category and search live in the URL, so links like /products?category=formal work
+  // Category and search live in the URL, so links like /products?category=jackets work
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const filterCategory = params.get('category') || 'all';
@@ -94,11 +94,11 @@ function ProductsPage() {
       <div className="wrap page">
         <div className="page-head">
           <div>
-            <h1>{filterCategory === 'all' ? 'All shirts' : <span className="shop__cat">{filterCategory.replace(/-/g, ' ')}</span>}</h1>
+            <h1>{filterCategory === 'all' ? 'All products' : <span className="shop__cat">{filterCategory.replace(/-/g, ' ')}</span>}</h1>
             <p role="status">
               {loader || isSearching
                 ? 'Looking...'
-                : `${processedProducts.length} ${processedProducts.length === 1 ? 'shirt' : 'shirts'}${searchQuery ? ` matching "${searchQuery}"` : ''}`}
+                : `${processedProducts.length} ${processedProducts.length === 1 ? 'product' : 'products'}${searchQuery ? ` matching "${searchQuery}"` : ''}`}
             </p>
           </div>
         </div>
@@ -109,8 +109,8 @@ function ProductsPage() {
             <input
               type="search"
               className="input"
-              placeholder="Search shirts"
-              aria-label="Search shirts"
+              placeholder="Search products"
+              aria-label="Search products"
               value={searchQuery}
               onChange={e => {
                 setSearchQuery(e.target.value);
@@ -132,7 +132,7 @@ function ProductsPage() {
             ))}
           </div>
 
-          <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="input shop__sort" aria-label="Sort shirts">
+          <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="input shop__sort" aria-label="Sort products">
             <option value="default">Default order</option>
             <option value="price-low">Lowest price</option>
             <option value="price-high">Highest price</option>
@@ -141,16 +141,16 @@ function ProductsPage() {
           </select>
         </div>
 
-        {loader && <LogoLoader {...loader} message="Loading shirts..." />}
+        {loader && <LogoLoader {...loader} message="Loading products..." />}
         {!loader && error && <ErrorMessage message={error} onRetry={refetch} />}
 
         {!loader && !error && (
           processedProducts.length === 0 && !isSearching ? (
             <div className="empty">
               <Logo variant="mark" />
-              <h2>No shirts match</h2>
+              <h2>Nothing matches</h2>
               <p>Try a shorter search word, or clear the filters to see everything.</p>
-              {activeFilters && <button onClick={handleClearAll} className="btn">Show all shirts</button>}
+              {activeFilters && <button onClick={handleClearAll} className="btn">Show everything</button>}
             </div>
           ) : (
             <div style={{ opacity: isPending || isSearching ? 0.5 : 1, transition: 'opacity 0.2s' }}>

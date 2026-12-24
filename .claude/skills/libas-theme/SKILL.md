@@ -75,7 +75,7 @@ Reuse these before writing new CSS.
 ```
 
 **Cards**
-- Product: `ProductCard`, inside `ProductGrid`. Photo, baseline, then the red dot that opens sizes. No box around it.
+- Product: `ProductCard`, inside `ProductGrid`. Photo, baseline, then the red dot that opens sizes. No box around it. On mouse hover the photos play forwards and back (`HoverPhotos`), so give every product at least three.
 - Surface: `<section className="panel"><h2>…</h2>…</section>` for forms, summaries and tables. Don't nest panels.
 - Photo: `className="photo"` with `LazyImage` inside. `LazyImage` shows the logo mark while loading and if the photo fails, so never use an outside placeholder service.
 

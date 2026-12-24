@@ -78,7 +78,7 @@ function ProductDetailPage() {
     setTimeout(() => setAddedToCart(false), 1500);
   }
 
-  if (loader) return <LogoLoader {...loader} message="Loading shirt..." />;
+  if (loader) return <LogoLoader {...loader} message="Loading product..." />;
   if (error || !product) return <ErrorMessage message={error || 'Product not found.'} onRetry={() => navigate(0)} />;
 
   const images = (product.images?.length ? product.images : [product.image]).map(getAssetUrl);
@@ -94,7 +94,7 @@ function ProductDetailPage() {
     <>
       <style>{detailCSS}</style>
       <div className="wrap page pdp">
-        <Link to="/products" className="link pdp__back"><Icon name="left" size={18} /> All shirts</Link>
+        <Link to="/products" className="link pdp__back"><Icon name="left" size={18} /> All products</Link>
 
         <div className="pdp__grid">
           <div className="pdp__gallery">
@@ -191,7 +191,7 @@ function ProductDetailPage() {
               <li>{product.inStock ? `${product.stockCount} in stock` : 'Out of stock right now'}</li>
               <li>Free delivery over {formatPrice(store.freeShippingThreshold)}, otherwise {formatPrice(store.shippingFee)}</li>
               <li>Cash on delivery</li>
-              <li><a className="link link--inline" href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer">Ask about this shirt on WhatsApp</a></li>
+              <li><a className="link link--inline" href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer">Ask about this product on WhatsApp</a></li>
             </ul>
           </div>
         </div>

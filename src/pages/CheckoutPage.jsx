@@ -170,8 +170,8 @@ function CheckoutPage() {
         <div className="empty">
           <Logo variant="mark" />
           <h1>Nothing to check out</h1>
-          <p>Your cart is empty. Add a shirt first, then come back here.</p>
-          <Link to="/products" className="btn">Shop all shirts</Link>
+          <p>Your cart is empty. Add something first, then come back here.</p>
+          <Link to="/products" className="btn">Shop everything</Link>
         </div>
       </div>
     );

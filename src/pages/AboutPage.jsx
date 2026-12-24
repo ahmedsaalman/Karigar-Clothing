@@ -25,7 +25,7 @@ function AboutPage() {
               and the word can't be read. It is the smallest part, and the rest depends on it.
             </p>
             <p>
-              Shirts are like that. A collar that sits flat, a button that stays on, a sleeve that ends
+              Clothes are like that. A collar that sits flat, a button that stays on, a sleeve that ends
               where it should. You only notice them when they're wrong.
             </p>
           </div>
@@ -35,12 +35,12 @@ function AboutPage() {
       <section className="wrap abt__buy">
         <h2>Buying from {BRAND.name}</h2>
         <dl>
-          <div><dt>See the price first</dt><dd>Every shirt shows its price, its sizes and how many are left before you order.</dd></div>
+          <div><dt>See the price first</dt><dd>Every product shows its price, its sizes and how many are left before you order.</dd></div>
           <div><dt>Pay at your door</dt><dd>Choose cash on delivery and pay when the parcel is in your hands.</dd></div>
           <div><dt>Swap the size</dt><dd>If it doesn't fit, exchange it within 14 days with the tags still on.</dd></div>
           <div><dt>Talk to us</dt><dd>Message <a className="link link--inline" href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer">{BRAND.phone}</a> on WhatsApp before or after you buy.</dd></div>
         </dl>
-        <Link to="/products" className="btn">Shop all shirts</Link>
+        <Link to="/products" className="btn">Shop everything</Link>
       </section>
     </>
   );

@@ -5,6 +5,7 @@
 - Install dependencies: `npm install`.
 - Start API: `npm run dev`.
 - Fill a new, empty database: `npm run seed`, with `ADMIN_EMAIL` and `ADMIN_PASSWORD` set. It stops if there is already data.
+- Add only the demo products: `npm run seed:products`. It stops if there are already products.
 - Test: `npm test`. It starts its own temporary PostgreSQL, so nothing needs to be installed.
 
 ## Database

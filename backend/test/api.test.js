@@ -125,7 +125,7 @@ test('store API', async (t) => {
   await t.test('creates, edits, hides and lists products', async () => {
     await call('GET', '/api/admin/categories', { token: admin });
     const body = {
-      name: 'Test Kurta', price: 2000, category: 'casual', sizes: ['M', 'L'], colors: ['#000000'],
+      name: 'Test Kurta', price: 2000, category: 'shirts', sizes: ['M', 'L'], colors: ['#000000'],
       colorNames: ['Black'], images: uploaded, description: 'Soft cotton', stockCount: 5,
     };
     const made = await call('POST', '/api/products', { token: admin, body });
@@ -233,8 +233,8 @@ test('store API', async (t) => {
   await t.test('protects categories in use', async () => {
     const { categories } = (await call('GET', '/api/admin/categories', { token: admin })).data;
     const id = (slug) => categories.find((c) => c.slug === slug)._id;
-    assert.equal((await call('DELETE', `/api/admin/categories/${id('casual')}`, { token: admin })).status, 400);
-    assert.equal((await call('DELETE', `/api/admin/categories/${id('formal')}`, { token: admin })).status, 200);
+    assert.equal((await call('DELETE', `/api/admin/categories/${id('shirts')}`, { token: admin })).status, 400);
+    assert.equal((await call('DELETE', `/api/admin/categories/${id('jackets')}`, { token: admin })).status, 200);
   });
 
   await t.test('blocks a customer at once, and never the admin themself', async () => {

@@ -3,19 +3,14 @@
 // the ا, the ب with its dot, and the ل, all standing on one baseline.
 
 import { Link } from 'react-router-dom';
-import collar from '../assets/home/knit-collar.jpg';
-import stripeClose from '../assets/home/stripe-close.jpg';
-import stripeFront from '../assets/home/stripe-front.jpg';
-import greyKnit from '../assets/home/grey-knit.jpg';
-import whiteStripe from '../assets/home/white-stripe.jpg';
 import { BRAND } from '../config/brand';
 
 const STEMS = [
-  { src: collar, height: 44, position: '35% 50%' },
-  { src: stripeClose, height: 44, position: '50% 60%' },
-  { src: stripeFront, height: 82, position: '50% 50%' },
-  { src: greyKnit, height: 44, position: '50% 70%', dot: true },
-  { src: whiteStripe, height: 100, position: '49% 50%' },
+  { src: '/catalogue/blue-compression-top-3.jpg', height: 44, position: '30% 100%' },
+  { src: '/catalogue/sand-cargo-trousers-3.jpg', height: 44, position: '40% 50%' },
+  { src: '/catalogue/light-wash-denim-jacket-3.jpg', height: 82, position: '60% 50%' },
+  { src: '/catalogue/quarter-zip-training-top-3.jpg', height: 44, position: '50% 70%', dot: true },
+  { src: '/catalogue/black-puffer-jacket-3.jpg', height: 100, position: '50% 50%' },
 ];
 
 function Welcome() {
@@ -25,10 +20,10 @@ function Welcome() {
       <section className="hero">
         <div className="wrap hero__grid">
           <div className="hero__text">
-            <h1>Shirts worth ironing.</h1>
-            <p>Formal shirts, casual shirts and knitted polos for men. Pay cash when your order arrives.</p>
+            <h1>Clothes to move in.</h1>
+            <p>Trousers, sports shirts and jackets for men. Pay cash when your order arrives.</p>
             <div className="hero__actions">
-              <Link to="/products" className="btn">Shop all shirts</Link>
+              <Link to="/products" className="btn">Shop everything</Link>
               <a href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--line">Ask on WhatsApp</a>
             </div>
           </div>

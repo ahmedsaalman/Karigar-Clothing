@@ -87,8 +87,8 @@ function CartPage() {
         <div className="empty">
           <Logo variant="mark" />
           <h1>Your cart is empty</h1>
-          <p>Tap the red dot under any shirt to pick a size and add it here.</p>
-          <Link to="/products" className="btn">Shop all shirts</Link>
+          <p>Tap the red dot under any product to pick a size and add it here.</p>
+          <Link to="/products" className="btn">Shop everything</Link>
         </div>
       </div>
     );

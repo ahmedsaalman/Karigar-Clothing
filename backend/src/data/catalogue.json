@@ -1,0 +1,918 @@
+{
+  "categories": [
+    {
+      "name": "Bottoms",
+      "slug": "bottoms"
+    },
+    {
+      "name": "Shirts",
+      "slug": "shirts"
+    },
+    {
+      "name": "Jackets",
+      "slug": "jackets"
+    }
+  ],
+  "products": [
+    {
+      "name": "Black cargo trousers",
+      "slug": "black-cargo-trousers",
+      "category": "bottoms",
+      "price": 3799,
+      "originalPrice": 3799,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#1f1f22"
+      ],
+      "colorNames": [
+        "Black"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/black-cargo-trousers-1.jpg",
+        "/catalogue/black-cargo-trousers-2.jpg",
+        "/catalogue/black-cargo-trousers-3.jpg"
+      ],
+      "thumbnail": "/catalogue/black-cargo-trousers-1.jpg",
+      "description": "Straight cargo trousers with a flap pocket on each thigh.",
+      "badge": "new",
+      "featured": true
+    },
+    {
+      "name": "Black ankle trousers",
+      "slug": "black-ankle-trousers",
+      "category": "bottoms",
+      "price": 2999,
+      "originalPrice": 2999,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#1b1b1d"
+      ],
+      "colorNames": [
+        "Black"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/black-ankle-trousers-1.jpg",
+        "/catalogue/black-ankle-trousers-2.jpg",
+        "/catalogue/black-ankle-trousers-3.jpg"
+      ],
+      "thumbnail": "/catalogue/black-ankle-trousers-1.jpg",
+      "description": "Slim trousers that stop at the ankle, with slant front pockets.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Grey pleated trousers",
+      "slug": "grey-pleated-trousers",
+      "category": "bottoms",
+      "price": 3499,
+      "originalPrice": 3499,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#8d9097"
+      ],
+      "colorNames": [
+        "Grey"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/grey-pleated-trousers-1.jpg",
+        "/catalogue/grey-pleated-trousers-2.jpg",
+        "/catalogue/grey-pleated-trousers-3.jpg"
+      ],
+      "thumbnail": "/catalogue/grey-pleated-trousers-1.jpg",
+      "description": "Tapered trousers with front pleats and room in the thigh.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Camo training shorts",
+      "slug": "camo-training-shorts",
+      "category": "bottoms",
+      "price": 1999,
+      "originalPrice": 1999,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#2b3a40"
+      ],
+      "colorNames": [
+        "Dark camo"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/camo-training-shorts-1.jpg",
+        "/catalogue/camo-training-shorts-2.jpg",
+        "/catalogue/camo-training-shorts-3.jpg"
+      ],
+      "thumbnail": "/catalogue/camo-training-shorts-1.jpg",
+      "description": "Training shorts in a dark camo print that end above the knee.",
+      "badge": "new",
+      "featured": true
+    },
+    {
+      "name": "Khaki running shorts",
+      "slug": "khaki-running-shorts",
+      "category": "bottoms",
+      "price": 1899,
+      "originalPrice": 1899,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#a08a66"
+      ],
+      "colorNames": [
+        "Khaki"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/khaki-running-shorts-1.jpg",
+        "/catalogue/khaki-running-shorts-2.jpg",
+        "/catalogue/khaki-running-shorts-3.jpg"
+      ],
+      "thumbnail": "/catalogue/khaki-running-shorts-1.jpg",
+      "description": "Short running shorts with a loose leg.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Mint cargo trousers",
+      "slug": "mint-cargo-trousers",
+      "category": "bottoms",
+      "price": 3799,
+      "originalPrice": 3799,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#c5d6ca"
+      ],
+      "colorNames": [
+        "Mint"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/mint-cargo-trousers-1.jpg",
+        "/catalogue/mint-cargo-trousers-2.jpg",
+        "/catalogue/mint-cargo-trousers-3.jpg"
+      ],
+      "thumbnail": "/catalogue/mint-cargo-trousers-1.jpg",
+      "description": "Loose cargo trousers with a deep flap pocket on each leg.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Sand cargo trousers",
+      "slug": "sand-cargo-trousers",
+      "category": "bottoms",
+      "price": 3799,
+      "originalPrice": 3799,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#c4b0a6"
+      ],
+      "colorNames": [
+        "Sand"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/sand-cargo-trousers-1.jpg",
+        "/catalogue/sand-cargo-trousers-2.jpg",
+        "/catalogue/sand-cargo-trousers-3.jpg"
+      ],
+      "thumbnail": "/catalogue/sand-cargo-trousers-1.jpg",
+      "description": "Relaxed cargo trousers with stitched knees and flap pockets.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Navy tapered trousers",
+      "slug": "navy-tapered-trousers",
+      "category": "bottoms",
+      "price": 3299,
+      "originalPrice": 3299,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#1c2230"
+      ],
+      "colorNames": [
+        "Navy"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/navy-tapered-trousers-1.jpg",
+        "/catalogue/navy-tapered-trousers-2.jpg",
+        "/catalogue/navy-tapered-trousers-3.jpg"
+      ],
+      "thumbnail": "/catalogue/navy-tapered-trousers-1.jpg",
+      "description": "Slim trousers that narrow towards the ankle.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Side stripe track pants",
+      "slug": "side-stripe-track-pants",
+      "category": "bottoms",
+      "price": 2799,
+      "originalPrice": 2799,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#b9babf"
+      ],
+      "colorNames": [
+        "Grey and black"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/side-stripe-track-pants-1.jpg",
+        "/catalogue/side-stripe-track-pants-2.jpg",
+        "/catalogue/side-stripe-track-pants-3.jpg"
+      ],
+      "thumbnail": "/catalogue/side-stripe-track-pants-1.jpg",
+      "description": "Grey track pants with a black stripe down each side.",
+      "badge": "new",
+      "featured": true
+    },
+    {
+      "name": "Olive cargo trousers",
+      "slug": "olive-cargo-trousers",
+      "category": "bottoms",
+      "price": 3799,
+      "originalPrice": 3799,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#4b4d3a"
+      ],
+      "colorNames": [
+        "Olive"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/olive-cargo-trousers-1.jpg",
+        "/catalogue/olive-cargo-trousers-2.jpg",
+        "/catalogue/olive-cargo-trousers-3.jpg"
+      ],
+      "thumbnail": "/catalogue/olive-cargo-trousers-1.jpg",
+      "description": "Wide cargo trousers with two pockets on each leg.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Curved hem t-shirt",
+      "slug": "curved-hem-t-shirt",
+      "category": "shirts",
+      "price": 1699,
+      "originalPrice": 1699,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#1b1b1d"
+      ],
+      "colorNames": [
+        "Black"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/curved-hem-t-shirt-1.jpg",
+        "/catalogue/curved-hem-t-shirt-2.jpg",
+        "/catalogue/curved-hem-t-shirt-3.jpg"
+      ],
+      "thumbnail": "/catalogue/curved-hem-t-shirt-1.jpg",
+      "description": "Plain black crew neck t-shirt with a curved hem.",
+      "badge": "new",
+      "featured": true
+    },
+    {
+      "name": "White training t-shirt",
+      "slug": "white-training-t-shirt",
+      "category": "shirts",
+      "price": 1799,
+      "originalPrice": 1799,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#eef2f6"
+      ],
+      "colorNames": [
+        "White"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/white-training-t-shirt-1.jpg",
+        "/catalogue/white-training-t-shirt-2.jpg",
+        "/catalogue/white-training-t-shirt-3.jpg"
+      ],
+      "thumbnail": "/catalogue/white-training-t-shirt-1.jpg",
+      "description": "Fitted crew neck t-shirt for the gym.",
+      "badge": "new",
+      "featured": true
+    },
+    {
+      "name": "Maroon training t-shirt",
+      "slug": "maroon-training-t-shirt",
+      "category": "shirts",
+      "price": 1799,
+      "originalPrice": 1799,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#4a1f24"
+      ],
+      "colorNames": [
+        "Maroon"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/maroon-training-t-shirt-1.jpg",
+        "/catalogue/maroon-training-t-shirt-2.jpg",
+        "/catalogue/maroon-training-t-shirt-3.jpg"
+      ],
+      "thumbnail": "/catalogue/maroon-training-t-shirt-1.jpg",
+      "description": "Fitted short sleeve t-shirt for training.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Black polo shirt",
+      "slug": "black-polo-shirt",
+      "category": "shirts",
+      "price": 2299,
+      "originalPrice": 2299,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#1f1f1f"
+      ],
+      "colorNames": [
+        "Black"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/black-polo-shirt-1.jpg",
+        "/catalogue/black-polo-shirt-2.jpg",
+        "/catalogue/black-polo-shirt-3.jpg"
+      ],
+      "thumbnail": "/catalogue/black-polo-shirt-1.jpg",
+      "description": "Short sleeve polo with a two-button collar.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "White long sleeve t-shirt",
+      "slug": "white-long-sleeve-t-shirt",
+      "category": "shirts",
+      "price": 1999,
+      "originalPrice": 1999,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#f3f3f1"
+      ],
+      "colorNames": [
+        "White"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/white-long-sleeve-t-shirt-1.jpg",
+        "/catalogue/white-long-sleeve-t-shirt-2.jpg",
+        "/catalogue/white-long-sleeve-t-shirt-3.jpg"
+      ],
+      "thumbnail": "/catalogue/white-long-sleeve-t-shirt-1.jpg",
+      "description": "Loose long sleeve t-shirt with a crew neck.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Blue long sleeve training top",
+      "slug": "blue-long-sleeve-training-top",
+      "category": "shirts",
+      "price": 2199,
+      "originalPrice": 2199,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#3f5a80"
+      ],
+      "colorNames": [
+        "Blue"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/blue-long-sleeve-training-top-1.jpg",
+        "/catalogue/blue-long-sleeve-training-top-2.jpg",
+        "/catalogue/blue-long-sleeve-training-top-3.jpg"
+      ],
+      "thumbnail": "/catalogue/blue-long-sleeve-training-top-1.jpg",
+      "description": "Close-fitting long sleeve top with a crew neck.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Contrast stitch t-shirt",
+      "slug": "contrast-stitch-t-shirt",
+      "category": "shirts",
+      "price": 1899,
+      "originalPrice": 1899,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#25252a"
+      ],
+      "colorNames": [
+        "Black"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/contrast-stitch-t-shirt-1.jpg",
+        "/catalogue/contrast-stitch-t-shirt-2.jpg",
+        "/catalogue/contrast-stitch-t-shirt-3.jpg"
+      ],
+      "thumbnail": "/catalogue/contrast-stitch-t-shirt-1.jpg",
+      "description": "Boxy black t-shirt with white stitching at the neck and shoulders.",
+      "badge": "new",
+      "featured": true
+    },
+    {
+      "name": "Quarter zip training top",
+      "slug": "quarter-zip-training-top",
+      "category": "shirts",
+      "price": 2499,
+      "originalPrice": 2499,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#50534b"
+      ],
+      "colorNames": [
+        "Grey green"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/quarter-zip-training-top-1.jpg",
+        "/catalogue/quarter-zip-training-top-2.jpg",
+        "/catalogue/quarter-zip-training-top-3.jpg"
+      ],
+      "thumbnail": "/catalogue/quarter-zip-training-top-1.jpg",
+      "description": "Long sleeve top with a stand collar and a short zip.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Blue compression top",
+      "slug": "blue-compression-top",
+      "category": "shirts",
+      "price": 2199,
+      "originalPrice": 2199,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#1f45c4"
+      ],
+      "colorNames": [
+        "Royal blue"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/blue-compression-top-1.jpg",
+        "/catalogue/blue-compression-top-2.jpg",
+        "/catalogue/blue-compression-top-3.jpg"
+      ],
+      "thumbnail": "/catalogue/blue-compression-top-1.jpg",
+      "description": "Tight long sleeve top to wear alone or under a shirt.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Navy crew neck t-shirt",
+      "slug": "navy-crew-t-shirt",
+      "category": "shirts",
+      "price": 1699,
+      "originalPrice": 1699,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#1a1c2c"
+      ],
+      "colorNames": [
+        "Navy"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/navy-crew-t-shirt-1.jpg",
+        "/catalogue/navy-crew-t-shirt-2.jpg",
+        "/catalogue/navy-crew-t-shirt-3.jpg"
+      ],
+      "thumbnail": "/catalogue/navy-crew-t-shirt-1.jpg",
+      "description": "Plain navy t-shirt with short sleeves.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Red track jacket",
+      "slug": "red-track-jacket",
+      "category": "jackets",
+      "price": 4299,
+      "originalPrice": 4299,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#d8202a"
+      ],
+      "colorNames": [
+        "Red"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/red-track-jacket-1.jpg",
+        "/catalogue/red-track-jacket-2.jpg",
+        "/catalogue/red-track-jacket-3.jpg"
+      ],
+      "thumbnail": "/catalogue/red-track-jacket-1.jpg",
+      "description": "Zip-up track jacket with a white stripe on each sleeve and black cuffs.",
+      "badge": "new",
+      "featured": true
+    },
+    {
+      "name": "Green bomber with collar",
+      "slug": "green-collar-bomber",
+      "category": "jackets",
+      "price": 5499,
+      "originalPrice": 5499,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#3c4a2a"
+      ],
+      "colorNames": [
+        "Green"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/green-collar-bomber-1.jpg",
+        "/catalogue/green-collar-bomber-2.jpg",
+        "/catalogue/green-collar-bomber-3.jpg"
+      ],
+      "thumbnail": "/catalogue/green-collar-bomber-1.jpg",
+      "description": "Short green jacket with a brown fleece-look collar.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Maroon varsity jacket",
+      "slug": "maroon-varsity-jacket",
+      "category": "jackets",
+      "price": 5299,
+      "originalPrice": 5299,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#8c1f3f"
+      ],
+      "colorNames": [
+        "Maroon and white"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/maroon-varsity-jacket-1.jpg",
+        "/catalogue/maroon-varsity-jacket-2.jpg",
+        "/catalogue/maroon-varsity-jacket-3.jpg"
+      ],
+      "thumbnail": "/catalogue/maroon-varsity-jacket-1.jpg",
+      "description": "Varsity jacket with white sleeves, a chest letter and striped cuffs.",
+      "badge": "new",
+      "featured": true
+    },
+    {
+      "name": "Tan varsity jacket",
+      "slug": "tan-varsity-jacket",
+      "category": "jackets",
+      "price": 5299,
+      "originalPrice": 5299,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#a98660"
+      ],
+      "colorNames": [
+        "Tan and cream"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/tan-varsity-jacket-1.jpg",
+        "/catalogue/tan-varsity-jacket-2.jpg",
+        "/catalogue/tan-varsity-jacket-3.jpg"
+      ],
+      "thumbnail": "/catalogue/tan-varsity-jacket-1.jpg",
+      "description": "Varsity jacket with cream sleeves and snap buttons.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Hooded rain jacket",
+      "slug": "hooded-rain-jacket",
+      "category": "jackets",
+      "price": 4499,
+      "originalPrice": 4499,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#5b5450"
+      ],
+      "colorNames": [
+        "Grey and white"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/hooded-rain-jacket-1.jpg",
+        "/catalogue/hooded-rain-jacket-2.jpg",
+        "/catalogue/hooded-rain-jacket-3.jpg"
+      ],
+      "thumbnail": "/catalogue/hooded-rain-jacket-1.jpg",
+      "description": "Light hooded jacket with a drawcord and a white lower panel.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Blue denim jacket",
+      "slug": "blue-denim-jacket",
+      "category": "jackets",
+      "price": 4799,
+      "originalPrice": 4799,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#2c5a75"
+      ],
+      "colorNames": [
+        "Blue"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/blue-denim-jacket-1.jpg",
+        "/catalogue/blue-denim-jacket-2.jpg",
+        "/catalogue/blue-denim-jacket-3.jpg"
+      ],
+      "thumbnail": "/catalogue/blue-denim-jacket-1.jpg",
+      "description": "Classic blue denim jacket with two buttoned chest pockets.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Light wash denim jacket",
+      "slug": "light-wash-denim-jacket",
+      "category": "jackets",
+      "price": 4799,
+      "originalPrice": 4799,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#9fb0c6"
+      ],
+      "colorNames": [
+        "Light blue"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/light-wash-denim-jacket-1.jpg",
+        "/catalogue/light-wash-denim-jacket-2.jpg",
+        "/catalogue/light-wash-denim-jacket-3.jpg"
+      ],
+      "thumbnail": "/catalogue/light-wash-denim-jacket-1.jpg",
+      "description": "Loose denim jacket in a pale wash.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Black denim jacket with cream collar",
+      "slug": "black-sherpa-denim-jacket",
+      "category": "jackets",
+      "price": 5499,
+      "originalPrice": 5499,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#2a2a2d"
+      ],
+      "colorNames": [
+        "Black"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/black-sherpa-denim-jacket-1.jpg",
+        "/catalogue/black-sherpa-denim-jacket-2.jpg",
+        "/catalogue/black-sherpa-denim-jacket-3.jpg"
+      ],
+      "thumbnail": "/catalogue/black-sherpa-denim-jacket-1.jpg",
+      "description": "Black denim jacket with a soft collar and buttoned chest pockets.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Black bomber jacket",
+      "slug": "black-bomber-jacket",
+      "category": "jackets",
+      "price": 4999,
+      "originalPrice": 4999,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#26282a"
+      ],
+      "colorNames": [
+        "Black"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/black-bomber-jacket-1.jpg",
+        "/catalogue/black-bomber-jacket-2.jpg",
+        "/catalogue/black-bomber-jacket-3.jpg"
+      ],
+      "thumbnail": "/catalogue/black-bomber-jacket-1.jpg",
+      "description": "Zip-up bomber with ribbed cuffs and hem.",
+      "badge": null,
+      "featured": false
+    },
+    {
+      "name": "Black puffer jacket",
+      "slug": "black-puffer-jacket",
+      "category": "jackets",
+      "price": 5999,
+      "originalPrice": 5999,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colors": [
+        "#232326"
+      ],
+      "colorNames": [
+        "Black"
+      ],
+      "stockCount": 20,
+      "images": [
+        "/catalogue/black-puffer-jacket-1.jpg",
+        "/catalogue/black-puffer-jacket-2.jpg",
+        "/catalogue/black-puffer-jacket-3.jpg"
+      ],
+      "thumbnail": "/catalogue/black-puffer-jacket-1.jpg",
+      "description": "Quilted jacket with a stand collar and zip pockets.",
+      "badge": null,
+      "featured": false
+    }
+  ]
+}

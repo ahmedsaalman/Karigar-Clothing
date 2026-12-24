@@ -1,6 +1,6 @@
 // src/components/ProductCard.jsx
 // Photo on a baseline with the red dot beneath it. The dot opens the sizes;
-// picking a size adds the shirt to the cart.
+// picking a size adds it to the cart.
 
 import { useState, memo } from 'react';
 import { Link } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { useToast } from '../context/ToastContext';
 import { useWishlistContext } from '../context/WishlistContext';
 import Badge from './Badge';
 import PriceDisplay from './PriceDisplay';
-import LazyImage from './LazyImage';
+import HoverPhotos from './HoverPhotos';
 import Icon from './Icon';
 import { getAssetUrl } from '../services/apiClient';
 
@@ -21,12 +21,14 @@ function ProductCard({ product }) {
   const [addedSize, setAddedSize] = useState(null);
 
   const {
-    id, name, price, originalPrice, image, badge, inStock,
+    id, name, price, originalPrice, image, images, badge, inStock,
     rating, reviewCount, sizes = [], colors = [], colorNames = [],
   } = product;
 
   const wishlisted = isWishlisted(id);
   const url = `/products/${id}`;
+  // A sold-out product keeps its one faded photo
+  const photos = (inStock && images?.length ? images : [image]).map(getAssetUrl);
 
   function handleWishlistToggle() {
     const added = toggleWishlist(product);
@@ -49,7 +51,7 @@ function ProductCard({ product }) {
   return (
     <article className={`item ${inStock ? '' : 'item--out'}`}>
       <Link to={url} className="photo item__photo" tabIndex={-1} aria-hidden="true">
-        <LazyImage src={getAssetUrl(image)} alt="" />
+        <HoverPhotos photos={photos} />
         <span className="item__tag">
           {inStock ? <Badge type={badge} /> : <span className="tag tag--ink">Sold out</span>}
         </span>

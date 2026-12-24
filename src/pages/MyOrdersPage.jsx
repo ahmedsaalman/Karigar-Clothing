@@ -34,7 +34,7 @@ function MyOrdersPage() {
           <Logo variant="mark" />
           <h1>No orders yet</h1>
           <p>When you place an order, you can follow it here.</p>
-          <Link to="/products" className="btn">Shop all shirts</Link>
+          <Link to="/products" className="btn">Shop everything</Link>
         </div>
       </div>
     );

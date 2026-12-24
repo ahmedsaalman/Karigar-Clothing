@@ -145,7 +145,7 @@ insert into settings (id) values (1) on conflict do nothing;
 
 -- A new store starts with the three categories shown on the home page
 insert into categories (name, slug)
-select name, lower(name) from unnest(array['Formal', 'Casual', 'Premium']) as name
+select name, lower(name) from unnest(array['Bottoms', 'Shirts', 'Jackets']) as name
 where not exists (select 1 from categories)
 on conflict do nothing;
 

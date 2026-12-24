@@ -13,12 +13,11 @@ import { getProducts } from '../services/productService';
 import { formatPrice } from '../components/PriceDisplay';
 import { useStore } from '../services/storeService';
 import { BRAND } from '../config/brand';
-import stripeBack from '../assets/home/stripe-back.jpg';
 
 const CATEGORIES = [
-  { label: 'Formal', cat: 'formal', desc: 'For the office and weddings', height: 80, img: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80&w=800' },
-  { label: 'Casual', cat: 'casual', desc: 'For days off', height: 64, img: 'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&q=80&w=800' },
-  { label: 'Premium', cat: 'premium', desc: 'Knits, merino and silk blends', height: 100, img: stripeBack },
+  { label: 'Bottoms', cat: 'bottoms', desc: 'Cargos, track pants and shorts', height: 80, img: '/catalogue/sand-cargo-trousers-3.jpg' },
+  { label: 'Shirts', cat: 'shirts', desc: 'T-shirts, polos and training tops', height: 64, img: '/catalogue/contrast-stitch-t-shirt-3.jpg' },
+  { label: 'Jackets', cat: 'jackets', desc: 'Varsity, denim and track jackets', height: 100, img: '/catalogue/red-track-jacket-3.jpg' },
 ];
 
 function HomePage() {
@@ -45,17 +44,17 @@ function HomePage() {
 
       <section className="wrap home-featured">
         <div className="page-head">
-          <h2>Featured shirts</h2>
-          <Link to="/products" className="link">See all shirts</Link>
+          <h2>Featured</h2>
+          <Link to="/products" className="link">See everything</Link>
         </div>
-        {loader && <LogoLoader {...loader} message="Loading shirts..." />}
+        {loader && <LogoLoader {...loader} message="Loading products..." />}
         {!loader && error && <ErrorMessage message={error} onRetry={refetch} />}
         {!loader && !error && featured && <ProductGrid products={featured.slice(0, 8)} />}
       </section>
 
       <section className="cats">
         <div className="wrap">
-          <div className="page-head"><h2>Shop by style</h2></div>
+          <div className="page-head"><h2>Shop by type</h2></div>
           <div className="cats__row">
             {CATEGORIES.map(({ label, cat, desc, height, img }) => (
               <Link key={cat} to={`/products?category=${cat}`} className="cat">
@@ -74,7 +73,7 @@ function HomePage() {
         <div className="ask__panel">
           <Logo variant="mark" className="ask__mark" />
           <h2>Not sure about your size?</h2>
-          <p>Send us your chest and collar measurements on WhatsApp and we'll tell you which size to order.</p>
+          <p>Send us your height, chest and waist measurements on WhatsApp and we'll tell you which size to order.</p>
           <a href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--white">
             Message {BRAND.phone}
           </a>

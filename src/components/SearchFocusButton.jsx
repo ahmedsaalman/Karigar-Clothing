@@ -115,14 +115,14 @@ function SearchFocusButton() {
         <>
           <div className="srch__veil" onClick={handleClose} />
 
-          <div className="srch" role="dialog" aria-modal="true" aria-label="Search shirts">
+          <div className="srch" role="dialog" aria-modal="true" aria-label="Search products">
             <form className="srch__row" onSubmit={e => { e.preventDefault(); if (query.trim()) handleViewAll(); }}>
               <input
                 ref={inputRef}
                 type="search"
                 className="srch__input"
-                placeholder="Search shirts"
-                aria-label="Search shirts"
+                placeholder="Search products"
+                aria-label="Search products"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
               />
@@ -136,7 +136,7 @@ function SearchFocusButton() {
                 <div className="srch__pad">
                   <p className="hint">Try one of these</p>
                   <div className="choices">
-                    {['Oxford', 'Linen', 'Polo', 'Formal', 'White'].map(hint => (
+                    {['Cargo', 'Training', 'Denim', 'Varsity', 'Polo'].map(hint => (
                       <button key={hint} className="choice" onClick={() => setQuery(hint)}>{hint}</button>
                     ))}
                   </div>

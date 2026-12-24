@@ -7,6 +7,7 @@ Online shop for Libas Studio, menswear in Pakistan. It used to be called "Aam Ad
 - Frontend: React 19, Vite, React Router, plain CSS. Source in `src/`.
 - Backend: Express and PostgreSQL (Supabase) in `backend/`, served at `/api` through the Vite proxy (port 5000).
 - If the API is down, `src/services/productService.js` falls back to `src/data/products.js`.
+- Demo catalogue: `backend/src/data/catalogue.json` (30 products, used by the seed script and the fallback). Photos are `public/catalogue/<slug>-1.jpg` (full), `-2.jpg` (second view) and `-3.jpg` (close-up), 1000 × 1250 on pure white. They are stock photos from Unsplash: replace a file under the same name to swap in our own.
 
 ```bash
 npm run dev            # frontend on 5173
