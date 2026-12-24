@@ -1,5 +1,6 @@
 const DiscountCode = require('../models/DiscountCode');
 const { validationResult } = require('express-validator');
+const { pick } = require('../utils');
 
 // ── POST /api/discounts/validate ─────────────────────────────
 const validateDiscount = async (req, res, next) => {
@@ -52,7 +53,9 @@ const createDiscount = async (req, res, next) => {
       return res.status(400).json({ success: false, errors: errors.array() });
     }
 
-    const discount = await DiscountCode.create(req.body);
+    const discount = await DiscountCode.create(
+      pick(req.body, ['code', 'discountPercent', 'isActive', 'expiresAt', 'usageLimit'])
+    );
     res.status(201).json({ success: true, discount });
   } catch (error) {
     next(error);

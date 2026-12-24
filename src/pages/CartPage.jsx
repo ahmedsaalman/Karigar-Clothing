@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-import { useAuth } from '../context/AuthContext';
 import { postRequest, getAssetUrl } from '../services/apiClient';
 import { formatPrice } from '../components/PriceDisplay';
 import LazyImage from '../components/LazyImage';
@@ -20,13 +20,14 @@ function CartPage() {
     discountAmount,
     cartTotal,
     shipping,
+    freeShippingThreshold,
+    canAddMore,
     grandTotal,
     removeFromCart,
     updateQuantity,
     clearCart,
     applyDiscount,
     removeDiscount,
-    canAddMore,
   } = useCart();
 
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -63,7 +64,7 @@ function CartPage() {
   async function handleApplyDiscount() {
     if (!discountInput.trim()) return;
     if (!isAuthenticated && !authLoading) {
-      showError('Log in first, then apply your discount code');
+      showError('Log in first to use a discount code');
       return;
     }
 
@@ -126,7 +127,7 @@ function CartPage() {
                   <div className="qty">
                     <button onClick={() => updateQuantity(item.key, item.quantity - 1)} aria-label={`One less ${item.name}`}><Icon name="minus" size={16} /></button>
                     <output aria-label="Quantity">{item.quantity}</output>
-                    <button onClick={() => updateQuantity(item.key, item.quantity + 1)} disabled={!canAddMore(item)} aria-label={`One more ${item.name}`}><Icon name="plus" size={16} /></button>
+                    <button disabled={!canAddMore(item)} onClick={() => updateQuantity(item.key, item.quantity + 1)} aria-label={`One more ${item.name}`}><Icon name="plus" size={16} /></button>
                   </div>
                 </div>
                 <div className="cart__side">
@@ -149,7 +150,7 @@ function CartPage() {
               )}
               <div><span>Delivery</span><span>{shipping === 0 ? 'Free' : formatPrice(shipping)}</span></div>
               {shipping > 0 && (
-                <p className="hint">Spend {formatPrice(5000 - cartTotal)} more and delivery is free.</p>
+                <p className="hint">Spend {formatPrice(freeShippingThreshold - cartTotal)} more and delivery is free.</p>
               )}
               <div className="rows__total"><span>Total</span><span>{formatPrice(grandTotal)}</span></div>
             </div>

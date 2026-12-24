@@ -92,7 +92,7 @@ function ProductsPage() {
       <div className="wrap page">
         <div className="page-head">
           <div>
-            <h1>{filterCategory === 'all' ? 'All shirts' : <span className="shop__cat">{filterCategory}</span>}</h1>
+            <h1>{filterCategory === 'all' ? 'All shirts' : <span className="shop__cat">{filterCategory.replace(/-/g, ' ')}</span>}</h1>
             <p role="status">
               {isLoading || isSearching
                 ? 'Looking...'
@@ -125,7 +125,7 @@ function ProductsPage() {
                 className={`choice choice--cap dotted ${filterCategory === cat ? 'is-on' : ''}`}
                 aria-pressed={filterCategory === cat}
               >
-                {cat}
+                {cat.replace(/-/g, ' ')}
               </button>
             ))}
           </div>

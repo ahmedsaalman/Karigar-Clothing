@@ -26,7 +26,8 @@ const ProductSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ['formal', 'casual', 'premium'],
+      lowercase: true,
+      trim: true,
     },
     sizes: {
       type: [String],
@@ -70,6 +71,11 @@ const ProductSchema = new mongoose.Schema(
     featured: {
       type: Boolean,
       default: false,
+    },
+    // Hidden products stay in the admin panel but never appear in the shop
+    isActive: {
+      type: Boolean,
+      default: true,
     },
   },
   { timestamps: true }

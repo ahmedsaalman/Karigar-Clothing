@@ -13,7 +13,7 @@ const router = express.Router();
 router.post(
   '/validate',
   protect,
-  [body('code').trim().notEmpty().withMessage('Discount code is required')],
+  [body('code').isString().trim().notEmpty().withMessage('Discount code is required')],
   validateDiscount
 );
 
@@ -23,7 +23,7 @@ router.post(
   protect,
   adminOnly,
   [
-    body('code').trim().notEmpty().withMessage('Code is required'),
+    body('code').isString().trim().notEmpty().withMessage('Code is required'),
     body('discountPercent').isInt({ min: 1, max: 100 }).withMessage('Invalid discount percent'),
   ],
   createDiscount

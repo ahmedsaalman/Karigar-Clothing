@@ -1,6 +1,8 @@
 // src/context/CartContext.jsx
 
 import { createContext, useContext, useEffect, useReducer } from 'react';
+import { useStore } from '../services/storeService';
+import { track } from '../services/track';
 
 // ── ACTION TYPES ──────────────────────────────────────
 // Defined as constants to prevent typo bugs
@@ -184,6 +186,7 @@ function CartProvider({ children }) {
 
   // useReducer replaces all our useState calls
   const [state, dispatch] = useReducer(cartReducer, undefined, loadCart);
+  const { shippingFee, freeShippingThreshold } = useStore();
 
   useEffect(() => {
     try {
@@ -206,6 +209,7 @@ function CartProvider({ children }) {
     const added = Math.max(0, Math.min(quantity, maxForLine(state.items, key, product) - inCart));
 
     if (added > 0) {
+      track('cart', product.id);
       dispatch({
         type: CART_ACTIONS.ADD_ITEM,
         payload: { product, size, color, quantity: added },
@@ -260,7 +264,7 @@ function CartProvider({ children }) {
   // Rounded the same way the order API does, so both show the same total
   const discountAmount = Math.round(subtotal * (state.discountPercent / 100));
   const cartTotal = subtotal - discountAmount;
-  const shipping = cartTotal > 5000 ? 0 : 250;
+  const shipping = cartTotal >= freeShippingThreshold ? 0 : shippingFee;
   const grandTotal = cartTotal + shipping;
 
   const isInCart = (productId, size) =>
@@ -284,6 +288,7 @@ function CartProvider({ children }) {
     discountAmount,
     cartTotal,
     shipping,
+    freeShippingThreshold,
     grandTotal,
 
     // Actions

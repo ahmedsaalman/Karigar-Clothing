@@ -107,6 +107,27 @@ async function requestNewToken() {
   }
 }
 
+// Sends the file itself, so the browser never has to encode it
+export async function uploadImage(file) {
+  const data = await request('/admin/uploads', {
+    method: 'POST',
+    body: file,
+    headers: { 'Content-Type': file.type },
+  });
+  return data.url;
+}
+
+// Fire and forget: still delivered if the visitor leaves the page
+export function sendBeaconJson(path, data) {
+  fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    keepalive: true,
+    credentials: 'omit',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  }).catch(() => {});
+}
+
 export function getRequest(path) {
   return request(path, { method: 'GET' });
 }

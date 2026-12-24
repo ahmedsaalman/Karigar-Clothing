@@ -9,6 +9,8 @@ import ErrorMessage from '../components/ErrorMessage';
 import Logo from '../components/Logo';
 import useFetch from '../hooks/useFetch';
 import { getProducts } from '../services/productService';
+import { formatPrice } from '../components/PriceDisplay';
+import { useStore } from '../services/storeService';
 import { BRAND } from '../config/brand';
 import stripeBack from '../assets/home/stripe-back.jpg';
 
@@ -19,6 +21,7 @@ const CATEGORIES = [
 ];
 
 function HomePage() {
+  const store = useStore();
   const fetchFeatured = useCallback(
     () => getProducts().then(p => p.filter(x => x.featured)),
     []
@@ -33,7 +36,7 @@ function HomePage() {
 
       <section className="wrap terms">
         <p>
-          Delivery is free over <strong>Rs 5,000</strong>. Pay <strong>cash at your door</strong>.
+          Delivery is free over <strong>{formatPrice(store.freeShippingThreshold)}</strong>. Pay <strong>cash at your door</strong>.
           Wrong size? Exchange it within <strong>14 days</strong>.
         </p>
       </section>

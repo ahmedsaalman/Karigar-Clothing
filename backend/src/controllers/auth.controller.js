@@ -123,6 +123,11 @@ const login = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
+    if (user.isBlocked) {
+      return res.status(403).json({ success: false, message: 'This account has been blocked' });
+    }
+
+    user.lastLoginAt = new Date();
     const { accessToken } = issueAuthCookies(res, user);
     await user.save();
 
@@ -216,6 +221,30 @@ const logoutAll = async (req, res, next) => {
   }
 };
 
+// ── PUT /api/auth/password ───────────────────────────────────
+// Signs out every other device and keeps this one signed in.
+const changePassword = async (req, res, next) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ success: false, errors: errors.array() });
+    }
+
+    const user = await User.findById(req.user._id).select('+password');
+    if (!(await user.matchPassword(req.body.currentPassword))) {
+      return res.status(400).json({ success: false, message: 'Current password is incorrect' });
+    }
+
+    user.password = req.body.newPassword;
+    user.tokenVersion += 1;
+    const { accessToken } = issueAuthCookies(res, user);
+    await user.save();
+    res.json({ success: true, token: accessToken });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // ── GET /api/auth/me ─────────────────────────────────────────
 const getMe = async (req, res) => {
   // req.user is already set by the protect middleware
@@ -230,4 +259,4 @@ const getMe = async (req, res) => {
   });
 };
 
-module.exports = { register, login, refreshToken, logout, logoutAll, getMe };
+module.exports = { register, login, refreshToken, logout, logoutAll, changePassword, getMe };

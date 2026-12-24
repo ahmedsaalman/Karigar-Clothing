@@ -28,6 +28,14 @@ const UserSchema = new mongoose.Schema(
       enum: ['customer', 'admin'],
       default: 'customer',
     },
+    isBlocked: {
+      type: Boolean,
+      default: false,
+    },
+    lastLoginAt: {
+      type: Date,
+      default: null,
+    },
     refreshTokenHash: {
       type: String,
       default: null,

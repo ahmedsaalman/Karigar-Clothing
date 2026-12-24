@@ -1,5 +1,5 @@
 const errorHandler = (err, req, res, _next) => {
-  let statusCode = err.statusCode || 500;
+  let statusCode = err.statusCode || err.status || 500;
   let message = err.message || 'Internal Server Error';
   let code = err.code || 'INTERNAL_ERROR';
 
@@ -16,6 +16,13 @@ const errorHandler = (err, req, res, _next) => {
     message = Object.values(err.errors).map((e) => e.message).join(', ');
     statusCode = 400;
     code = 'VALIDATION_ERROR';
+  }
+
+  // Malformed ids and other uncastable values
+  if (err.name === 'CastError') {
+    message = `Invalid ${err.path === '_id' ? 'id' : err.path}`;
+    statusCode = 400;
+    code = 'INVALID_VALUE';
   }
 
   // JWT errors

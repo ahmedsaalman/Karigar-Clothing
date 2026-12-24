@@ -28,7 +28,7 @@ const loadEnv = () => {
     corsOrigins: parseOrigins(process.env.CORS_ORIGINS),
     requestLimit: process.env.REQUEST_BODY_LIMIT || '100kb',
     rateLimitWindowMs: Number(process.env.RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000),
-    rateLimitMax: Number(process.env.RATE_LIMIT_MAX || 200),
+    rateLimitMax: Number(process.env.RATE_LIMIT_MAX || 1000),
     accessTokenCookieName: process.env.ACCESS_TOKEN_COOKIE_NAME || 'aamadmii_access',
     refreshTokenCookieName: process.env.REFRESH_TOKEN_COOKIE_NAME || 'aamadmii_refresh',
     adminSecret: process.env.ADMIN_REGISTRATION_SECRET,

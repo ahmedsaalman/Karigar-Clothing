@@ -7,6 +7,8 @@ const mapProduct = (product) => ({
   ...product,
   id: product._id ?? product.id,
   image: product.thumbnail ?? product.image,
+  // Some products only have a thumbnail
+  images: product.images?.length ? product.images : [product.thumbnail ?? product.image],
 });
 
 // ── Get all products ──────────────────────────────────────────
