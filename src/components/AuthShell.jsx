@@ -31,7 +31,7 @@ const authCSS = `
   .auth__photo { display: none; }
   @media (min-width: 900px) {
     .auth { grid-template-columns: 1fr 1fr; min-height: calc(100vh - var(--header-h)); background: var(--white); }
-    .auth__photo { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 30%; border-radius: 180px 0 0 0; border-bottom: 13px solid var(--ink); }
+    .auth__photo { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 55% 0; border-radius: 180px 0 0 0; border-bottom: 13px solid var(--ink); }
     .auth__photo-wrap { position: relative; }
     .auth__photo-wrap img { position: absolute; inset: 0; }
   }
