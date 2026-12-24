@@ -1,237 +1,70 @@
 // src/components/Welcome.jsx
+// Hero. The five photos are the letter stems of the logo: two teeth of س,
+// the ا, the ب with its dot, and the ل, all standing on one baseline.
 
-import { useNavigate } from 'react-router-dom';
-import apiClient from '../services/apiClient';
+import { Link } from 'react-router-dom';
+import collar from '../assets/home/knit-collar.jpg';
+import stripeClose from '../assets/home/stripe-close.jpg';
+import stripeFront from '../assets/home/stripe-front.jpg';
+import greyKnit from '../assets/home/grey-knit.jpg';
+import whiteStripe from '../assets/home/white-stripe.jpg';
+import { BRAND } from '../config/brand';
+
+const STEMS = [
+  { src: collar, height: 44, position: '35% 50%' },
+  { src: stripeClose, height: 44, position: '50% 60%' },
+  { src: stripeFront, height: 82, position: '50% 50%' },
+  { src: greyKnit, height: 44, position: '50% 70%', dot: true },
+  { src: whiteStripe, height: 100, position: '49% 50%' },
+];
 
 function Welcome() {
-  const navigate = useNavigate();
-
-  const heroUrl = 'https://images.augustman.com/wp-content/uploads/sites/2/2023/09/22195652/Untitled-2023-09-22T140903.658.png';
-
   return (
     <>
-      <style>{welcomeCSS}</style>
-
-      {/* ── Full-Viewport Hero ── */}
-      <section className="hero" id="hero">
-        <img
-          src={heroUrl}
-          alt="Aam Admii Collection Hero"
-          className="hero__img"
-          fetchPriority="high"
-        />
-        <div className="hero__overlay" />
-
-        <div className="hero__content">
-          <p className="hero__eyebrow anim-slide-up">New Collection 2025</p>
-          <h1 className="hero__heading anim-slide-up anim-delay-1">
-            Dressed to<br />
-            <em className="hero__heading--italic">Impress.</em>
-          </h1>
-          <p className="hero__sub anim-slide-up anim-delay-2">
-            Every stitch tells a story of craftsmanship.
-          </p>
-          <div className="hero__actions anim-slide-up anim-delay-3">
-            <button className="btn-primary" onClick={() => navigate('/products')}>
-              Shop Collection
-            </button>
-            <button className="btn-outline" onClick={() => navigate('/about')}>
-              Our Story
-            </button>
-          </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="hero__scroll-hint">
-          <div className="hero__scroll-line" />
-          <span>Scroll</span>
-        </div>
-      </section>
-
-      {/* ── Editorial Strip ── */}
-      <section className="editorial-strip">
-        <div className="editorial-strip__inner">
-          {['Free shipping over Rs. 5,000', '47 Quality Checks', 'Hassle-free Returns', 'Crafted in Pakistan'].map((item, i) => (
-            <div key={i} className="editorial-strip__item">
-              <span>{item}</span>
+      <style>{heroCSS}</style>
+      <section className="hero">
+        <div className="wrap hero__grid">
+          <div className="hero__text">
+            <h1>Shirts worth ironing.</h1>
+            <p>Formal shirts, casual shirts and knitted polos for men. Pay cash when your order arrives.</p>
+            <div className="hero__actions">
+              <Link to="/products" className="btn">Shop all shirts</Link>
+              <a href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--line">Ask on WhatsApp</a>
             </div>
-          ))}
+          </div>
+
+          <div className="stems" aria-hidden="true">
+            {STEMS.map((stem, i) => (
+              <div key={stem.src} className="stem" style={{ height: `${stem.height}%`, '--i': i }}>
+                <img src={stem.src} alt="" style={{ objectPosition: stem.position }} fetchPriority={i === 4 ? 'high' : undefined} />
+                {stem.dot && <span className="stem__dot" />}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </>
   );
 }
 
-const welcomeCSS = `
-  /* ── Hero ── */
-  .hero {
-    position: relative;
-    height: 100vh;
-    height: 100svh; /* Small Viewport Height for mobile */
-    min-height: 500px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .hero__img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top; /* Locked to the top to ensure head is never cut */
-    z-index: 0;
-  }
-  @media (max-width: 900px) {
-    .hero__img { object-position: center; } /* Revert to center for mobile vertical crops */
-  }
-  @keyframes softHeroScale {
-    from { transform: scale(1.04); }
-    to   { transform: scale(1); }
-  }
-  .hero__overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      160deg,
-      rgba(10,10,10,0.85) 0%,
-      rgba(10,10,10,0.5) 50%,
-      rgba(10,10,10,0.8) 100%
-    );
-  }
-  .hero__content {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    max-width: 780px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    margin-top: -40px; /* Slight offset for visual balance */
-  }
-  .hero__eyebrow {
-    font-size: 0.65rem;
-    font-weight: 800;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: var(--color-gold);
-    margin: 0;
-    font-family: var(--font-body);
-  }
-  .hero__heading {
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 9vw, 5.5rem);
-    font-weight: 900;
-    color: #ffffff;
-    line-height: 1;
-    margin: 0;
-    text-shadow: 0 4px 32px rgba(0,0,0,0.5);
-    text-transform: uppercase;
-  }
-  .hero__heading--italic {
-    color: var(--color-gold);
-    font-style: italic;
-    display: block;
-  }
-  .hero__sub {
-    font-size: clamp(0.9rem, 2vw, 1.15rem);
-    color: var(--color-text-secondary);
-    max-width: 440px;
-    margin: 0;
-    line-height: 1.6;
-    font-family: var(--font-body);
-    font-weight: 500;
-  }
-  .hero__actions {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: 10px;
-    width: 100%;
-  }
-  @media (max-width: 480px) {
-    .hero__actions > button { width: 100%; }
-  }
+const heroCSS = `
+  .hero { background: var(--white); overflow: hidden; }
+  .hero__grid { display: grid; gap: 40px; padding-top: clamp(36px, 5vw, 64px); padding-bottom: clamp(84px, 9vw, 124px); }
+  .hero h1 { font-size: var(--text-hero); font-weight: 800; line-height: 0.92; letter-spacing: -0.025em; }
+  .hero__text p { max-width: 38ch; margin: 22px 0 28px; font-size: var(--text-lg); line-height: 1.45; color: var(--grey-3); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-  /* Scroll hint */
-  .hero__scroll-hint {
-    position: absolute;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    z-index: 2;
-    animation: float 2.4s ease-in-out infinite;
-  }
-  .hero__scroll-line {
-    width: 1px;
-    height: 30px;
-    background: linear-gradient(to bottom, var(--color-gold), transparent);
-  }
-  .hero__scroll-hint span {
-    font-size: 0.58rem;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--color-gold);
-    font-family: var(--font-body);
-    font-weight: 800;
-    opacity: 0.8;
-  }
+  .stems { --gap: clamp(6px, 0.8vw, 10px); display: flex; align-items: flex-end; gap: var(--gap); height: clamp(300px, 46vw, 580px); border-bottom: clamp(8px, 1vw, 13px) solid var(--ink); }
+  .stem { position: relative; flex: 1 1 0; min-width: 0; transition: flex-grow 600ms var(--ease); }
+  .stem img { width: 100%; height: 100%; object-fit: cover; border-radius: clamp(56px, 9vw, 116px) 0 0 0; animation: stand 720ms calc(var(--i) * 80ms) var(--ease) both; }
+  .stem__dot { position: absolute; top: calc(100% + clamp(8px, 1vw, 13px) + 12px); left: 50%; width: clamp(38px, 5vw, 62px); aspect-ratio: 1; margin-left: calc(clamp(38px, 5vw, 62px) / -2); border-radius: 50%; background: var(--red); animation: drop 460ms 820ms var(--ease) both; }
+  @media (hover: hover) { .stem:hover { flex-grow: 1.7; } }
 
-  /* ── Editorial Strip ── */
-  .editorial-strip {
-    background: var(--color-bg-elevated);
-    border-top: 1px solid var(--color-border);
-    border-bottom: 1px solid var(--color-border);
-    overflow: hidden;
-  }
-  .editorial-strip__inner {
-    max-width: var(--container-max);
-    margin: 0 auto;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
   @media (min-width: 900px) {
-    .editorial-strip__inner {
-      grid-template-columns: repeat(4, 1fr);
-    }
+    .hero__grid { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: end; }
+    .hero__text { padding-bottom: 8px; }
   }
-  .editorial-strip__item {
-    padding: 24px 12px;
-    text-align: center;
-    border-right: 1px solid var(--color-border);
-    border-bottom: 1px solid var(--color-border);
-  }
-  @media (min-width: 900px) {
-    .editorial-strip__item { border-bottom: none; }
-  }
-  .editorial-strip__item:nth-child(2n) { border-right: none; }
-  @media (min-width: 900px) {
-    .editorial-strip__item:nth-child(2n) { border-right: 1px solid var(--color-border); }
-    .editorial-strip__item:last-child { border-right: none; }
-  }
-  .editorial-strip__item span {
-    font-size: 0.65rem;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    font-weight: 700;
-    font-family: var(--font-body);
-    display: block;
-    transition: color 0.3s ease;
-  }
-  .editorial-strip__item:hover span {
-    color: var(--color-gold);
-  }
-
+  @media (max-width: 480px) { .hero__actions .btn { width: 100%; } }
 `;
 
 export default Welcome;

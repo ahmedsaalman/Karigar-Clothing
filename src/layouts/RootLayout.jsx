@@ -4,28 +4,28 @@ import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import BackToTop from '../components/BackToTop';
-import { useCart } from '../context/CartContext';
 import { Suspense, useEffect } from 'react';
 import ErrorBoundary from '../components/ErrorBoundary';
 import LoadingSpinner from '../components/LoadingSpinner';
 
 function RootLayout() {
-  const location = useLocation();
+  const { pathname } = useLocation();
   const navigationType = useNavigationType();
-  const { cartCount } = useCart();
 
-  // New pages start at the top; Back/Forward keeps the browser's own position
+  // Start each page at the top; Back and Forward keep the browser's own position
   useEffect(() => {
     if (navigationType !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [location.pathname, navigationType]);
+  }, [pathname, navigationType]);
 
   return (
-    <div style={styles.wrapper}>
-      <Header cartCount={cartCount} />
-      <main style={styles.main}>
+    <div className="shell">
+      <a className="skip" href="#main">Skip to content</a>
+      <style>{shellCSS}</style>
+      <Header />
+      <main id="main" className="shell__main">
         <ErrorBoundary>
-          <Suspense fallback={<LoadingSpinner message="Loading page..." />}>
-            <div key={location.pathname} style={styles.routeTransition}>
+          <Suspense fallback={<LoadingSpinner message="Loading..." />}>
+            <div key={pathname} className="shell__page">
               <Outlet />
             </div>
           </Suspense>
@@ -37,19 +37,12 @@ function RootLayout() {
   );
 }
 
-const styles = {
-  wrapper: {
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: 'var(--color-bg)',
-  },
-  main: {
-    flex: 1,
-  },
-  routeTransition: {
-    animation: 'pageFadeIn 400ms ease both',
-  },
-};
+const shellCSS = `
+  .shell { min-height: 100vh; display: flex; flex-direction: column; }
+  .shell__main { flex: 1; }
+  .shell__page { animation: fade 240ms ease both; }
+  .skip { position: absolute; left: 12px; top: -80px; z-index: 300; padding: 12px 18px; background: var(--ink); color: var(--white); }
+  .skip:focus { top: 12px; }
+`;
 
 export default RootLayout;

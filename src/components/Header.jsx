@@ -6,10 +6,18 @@ import { useCart } from '../context/CartContext';
 import { useWishlistContext } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import SearchFocusButton from './SearchFocusButton';
+import Logo from './Logo';
+import Icon from './Icon';
+
+const NAV_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Shop', to: '/products' },
+  { label: 'About', to: '/about' },
+  { label: 'Help', to: '/faq' },
+];
 
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlistContext();
   const { isAuthenticated, logout, user } = useAuth();
@@ -21,161 +29,83 @@ function Header() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    if (!isMenuOpen) return;
+    const onKey = e => e.key === 'Escape' && setIsMenuOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
 
   async function handleLogout() {
     await logout();
+    setIsMenuOpen(false);
     navigate('/');
   }
 
-  const navLinks = [
-    { label: 'Home', to: '/' },
-    { label: 'Collection', to: '/products' },
-    { label: 'About', to: '/about' },
-  ];
+  const isAdmin = isAuthenticated && user?.role === 'admin';
+  const linkClass = base => ({ isActive }) => `${base} dotted${isActive ? ' is-on' : ''}`;
 
   return (
     <>
       <style>{headerCSS}</style>
-      <header className={`kgr-header ${isScrolled ? 'scrolled' : ''}`}>
-        <div className="kgr-header__inner">
-
-          {/* Brand */}
-          <Link to="/" className="kgr-brand">
-            <span className="kgr-brand__name">Aam</span>
-            <span className="kgr-brand__co">Admii</span>
-            <span className="kgr-brand__tag">Premium Clothes for Everyone</span>
+      <header className="hdr">
+        <div className="wrap hdr__row">
+          <Link to="/" className="hdr__brand" aria-label="Libas Studio, home">
+            <Logo variant="mark" className="hdr__mark" />
+            <Logo variant="wordmark" className="hdr__word" />
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="kgr-nav hide-mobile show-desktop">
-            {navLinks.map(link => (
-              <NavLink
-                key={link.label}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) => `kgr-nav__link${isActive ? ' active' : ''}`}
-              >
+          <nav className="hdr__nav" aria-label="Main">
+            {NAV_LINKS.map(link => (
+              <NavLink key={link.to} to={link.to} end={link.to === '/'} className={linkClass('hdr__link')}>
                 {link.label}
               </NavLink>
             ))}
-            {isAuthenticated ? (
-              <>
-                {user?.role === 'admin' && (
-                  <NavLink to="/admin" className={({ isActive }) => `kgr-nav__link${isActive ? ' active' : ''}`}>
-                    Admin
-                  </NavLink>
-                )}
-                <button className="kgr-nav__link kgr-nav__link--btn" onClick={handleLogout}>
-                  Logout
-                </button>
-              </>
-            ) : (
-              <NavLink to="/login" className={({ isActive }) => `kgr-nav__link${isActive ? ' active' : ''}`}>
-                Login
-              </NavLink>
-            )}
+            {isAdmin && <NavLink to="/admin" className={linkClass('hdr__link')}>Admin</NavLink>}
           </nav>
 
-          {/* Right side icons */}
-          <div className="kgr-header__actions">
+          <div className="hdr__tools">
+            {isAuthenticated ? (
+              <button className="hdr__link hdr__account" onClick={handleLogout}>Log out</button>
+            ) : (
+              <NavLink to="/login" className={linkClass('hdr__link hdr__account')}>Log in</NavLink>
+            )}
             <SearchFocusButton />
-
+            <Link to="/wishlist" className="icon-btn hdr__wish" aria-label={`Wishlist, ${wishlistCount} saved`}>
+              <Icon name="heart" />
+              {wishlistCount > 0 && <span className="count">{wishlistCount}</span>}
+            </Link>
+            <Link to="/cart" className="icon-btn" aria-label={`Cart, ${cartCount} items`}>
+              <Icon name="cart" />
+              {cartCount > 0 && <span className="count">{cartCount}</span>}
+            </Link>
             <button
-              className="kgr-icon-btn"
-              onClick={() => navigate('/wishlist')}
-              title="Wishlist"
-              aria-label="Wishlist"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-              </svg>
-              {wishlistCount > 0 && <span className="kgr-badge-dot">{wishlistCount}</span>}
-            </button>
-
-            <button
-              className="kgr-icon-btn"
-              onClick={() => navigate('/cart')}
-              title="Cart"
-              aria-label="Cart"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-              </svg>
-              {cartCount > 0 && <span className="kgr-badge-dot">{cartCount}</span>}
-            </button>
-
-            {/* Hamburger — mobile only */}
-            <button
-              className={`kgr-hamburger show-mobile-only ${isMenuOpen ? 'open' : ''}`}
+              className="icon-btn hdr__burger"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
             >
-              <span /><span /><span />
+              <Icon name={isMenuOpen ? 'close' : 'menu'} />
             </button>
           </div>
         </div>
 
-        {/* Mobile Menu */}
         {isMenuOpen && (
-          <nav className="kgr-mobile-nav">
-            {navLinks.map(link => (
-              <NavLink
-                key={link.label}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) => `kgr-mobile-nav__link${isActive ? ' active' : ''}`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {link.label}
-              </NavLink>
-            ))}
-            <NavLink
-              to="/wishlist"
-              className={({ isActive }) => `kgr-mobile-nav__link${isActive ? ' active' : ''}`}
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Wishlist {wishlistCount > 0 && `(${wishlistCount})`}
-            </NavLink>
-            <NavLink
-              to="/cart"
-              className={({ isActive }) => `kgr-mobile-nav__link${isActive ? ' active' : ''}`}
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Cart {cartCount > 0 && `(${cartCount})`}
-            </NavLink>
-            {isAuthenticated ? (
-              <>
-                {user?.role === 'admin' && (
-                  <NavLink
-                    to="/admin"
-                    className={({ isActive }) => `kgr-mobile-nav__link${isActive ? ' active' : ''}`}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Admin
-                  </NavLink>
-                )}
-                <button
-                  className="kgr-mobile-nav__link kgr-mobile-nav__link--btn"
-                  onClick={async () => { await logout(); setIsMenuOpen(false); }}
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <NavLink
-                to="/login"
-                className={({ isActive }) => `kgr-mobile-nav__link${isActive ? ' active' : ''}`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Login
-              </NavLink>
-            )}
+          <nav className="hdr__sheet" id="mobile-menu" aria-label="Main">
+            <div className="wrap">
+              {NAV_LINKS.map(link => (
+                <NavLink key={link.to} to={link.to} end={link.to === '/'} className={({ isActive }) => `hdr__big${isActive ? ' is-on' : ''}`}>
+                  {link.label}
+                </NavLink>
+              ))}
+              {isAdmin && <NavLink to="/admin" className={({ isActive }) => `hdr__big${isActive ? ' is-on' : ''}`}>Admin</NavLink>}
+              <div className="hdr__minor">
+                <Link to="/wishlist" className="link">Wishlist{wishlistCount > 0 && ` (${wishlistCount})`}</Link>
+                {isAuthenticated
+                  ? <button className="link" onClick={handleLogout}>Log out</button>
+                  : <Link to="/login" className="link">Log in</Link>}
+              </div>
+            </div>
           </nav>
         )}
       </header>
@@ -184,234 +114,38 @@ function Header() {
 }
 
 const headerCSS = `
-  .kgr-header {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    background: rgba(255, 255, 255, 0.75);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border-bottom: 1px solid rgba(0,0,0,0.06);
-    transition: background 0.3s ease, box-shadow 0.3s ease;
-  }
-  .kgr-header.scrolled {
-    background: rgba(255, 255, 255, 0.95);
-    box-shadow: 0 4px 32px rgba(0,0,0,0.05);
-  }
-  .kgr-header__inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-    height: 72px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px;
-  }
+  .hdr { position: sticky; top: 0; z-index: 100; background: var(--white); border-bottom: 1px solid var(--grey-1); }
+  .hdr__row { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 
-  /* Brand */
-  .kgr-brand {
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
-    text-decoration: none;
-    position: relative;
-    flex-shrink: 0;
-  }
-  .kgr-brand__name {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: #111111;
-    letter-spacing: 1px;
-    line-height: 1;
-  }
-  .kgr-brand__co {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: var(--color-gold);
-    line-height: 1;
-  }
-  .kgr-brand__tag {
-    display: none;
-    font-size: 0.6rem;
-    color: #64748b;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-left: 8px;
-    white-space: nowrap;
-    align-self: center;
-  }
-  @media (min-width: 900px) {
-    .kgr-brand__tag { display: inline; }
-  }
+  .hdr__brand { display: flex; align-items: center; gap: 13px; color: var(--ink); flex: none; min-height: 48px; }
+  .hdr__mark { height: 44px; width: auto; overflow: visible; }
+  .hdr__word { height: 12px; width: auto; }
+  .hdr__brand .logo__dot { transform-box: fill-box; transform-origin: center; }
+  .hdr__brand:hover .logo__dot { animation: hop 520ms var(--ease); }
 
-  /* Desktop Nav */
-  .kgr-nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex: 1;
-    justify-content: center;
-  }
-  .kgr-nav__link {
-    position: relative;
-    font-family: var(--font-body);
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #475569;
-    text-decoration: none;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    padding: 8px 14px;
-    border-radius: 4px;
-    transition: color 0.2s ease;
-    background: none;
-    border: none;
-    cursor: pointer;
-  }
-  .kgr-nav__link::after {
-    content: '';
-    position: absolute;
-    bottom: 2px;
-    left: 50%;
-    width: 0;
-    height: 1.5px;
-    background: var(--color-gold);
-    transform: translateX(-50%);
-    transition: width 0.25s ease;
-  }
-  .kgr-nav__link:hover { color: #111111; }
-  .kgr-nav__link:hover::after { width: 60%; }
-  .kgr-nav__link.active { color: var(--color-gold); }
-  .kgr-nav__link.active::after { width: 60%; }
+  .hdr__nav { display: flex; gap: 6px; margin-right: auto; margin-left: 12px; }
+  .hdr__link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 13px; font-weight: 600; text-decoration: none; color: var(--ink); white-space: nowrap; transition: color var(--fast); }
+  .hdr__link:hover { color: var(--red); }
+  .hdr__tools { display: flex; align-items: center; gap: 2px; margin-right: -10px; }
+  .hdr__burger { display: none; }
 
-  /* Show/hide desktop nav */
-  .show-desktop { display: flex; }
-  @media (max-width: 768px) { .show-desktop { display: none !important; } }
+  .hdr__sheet { position: absolute; top: 100%; left: 0; right: 0; height: calc(100dvh - var(--header-h)); overflow-y: auto; background: var(--white); padding: 20px 0 40px; animation: fade 160ms both; }
+  .hdr__big { display: flex; align-items: center; gap: 14px; padding: 10px 0; font-family: var(--font-display); font-size: 2.6rem; font-weight: 750; line-height: 1.15; text-decoration: none; }
+  .hdr__big.is-on::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--red); }
+  .hdr__minor { display: flex; gap: 28px; margin-top: 24px; padding-top: 16px; border-top: var(--baseline) solid var(--ink); }
 
-  /* Actions */
-  .kgr-header__actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
+  @media (max-width: 820px) {
+    .hdr__nav, .hdr__account, .hdr__wish { display: none; }
+    .hdr__burger { display: grid; }
+    .hdr__mark { height: 40px; }
+    .hdr__word { height: 11px; }
   }
-  .kgr-icon-btn {
-    position: relative;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background: transparent;
-    border: 1px solid transparent;
-    color: #475569;
-    transition: all 0.2s ease;
+  @media (max-width: 400px) {
+    .hdr__row { gap: 8px; }
+    .hdr__brand { gap: 10px; }
+    .hdr__mark { height: 36px; }
+    .hdr__word { height: 8.5px; }
   }
-  .kgr-icon-btn:hover {
-    color: #111111;
-    background: rgba(0,0,0,0.04);
-    border-color: rgba(0,0,0,0.05);
-  }
-  .kgr-badge-dot {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    background: var(--color-gold);
-    color: #ffffff;
-    font-size: 0.58rem;
-    font-weight: 800;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-  }
-
-  /* Hamburger */
-  .kgr-hamburger {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 8px;
-    transition: all 0.2s ease;
-  }
-  .kgr-hamburger:hover {
-    background: rgba(0,0,0,0.04);
-    border-color: rgba(0,0,0,0.05);
-  }
-  .kgr-hamburger span {
-    display: block;
-    width: 20px;
-    height: 1.5px;
-    background: #475569;
-    border-radius: 2px;
-    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
-    transform-origin: center;
-  }
-  .kgr-hamburger.open span:nth-child(1) {
-    transform: translateY(6.5px) rotate(45deg);
-    background: var(--color-gold);
-  }
-  .kgr-hamburger.open span:nth-child(2) {
-    opacity: 0;
-    transform: scaleX(0);
-  }
-  .kgr-hamburger.open span:nth-child(3) {
-    transform: translateY(-6.5px) rotate(-45deg);
-    background: var(--color-gold);
-  }
-  @media (min-width: 769px) { .kgr-hamburger { display: none !important; } }
-
-  /* Mobile menu */
-  .kgr-mobile-nav {
-    background: rgba(255, 255, 255, 0.98);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border-top: 1px solid rgba(0,0,0,0.05);
-    padding: 8px 20px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    animation: menuSlideDown 0.25s ease both;
-  }
-  .kgr-mobile-nav__link {
-    display: block;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: #475569;
-    text-decoration: none;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 14px 4px;
-    border-bottom: 1px solid rgba(0,0,0,0.05);
-    transition: color 0.2s ease, padding-left 0.2s ease;
-    background: none;
-    border-top: none;
-    border-left: none;
-    border-right: none;
-    text-align: left;
-    width: 100%;
-    cursor: pointer;
-  }
-  .kgr-mobile-nav__link:hover,
-  .kgr-mobile-nav__link.active {
-    color: var(--color-gold);
-    padding-left: 8px;
-  }
-  .kgr-mobile-nav__link:last-child { border-bottom: none; }
 `;
 
 export default Header;

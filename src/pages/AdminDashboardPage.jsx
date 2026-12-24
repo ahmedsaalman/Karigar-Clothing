@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getRequest, patchRequest, postRequest } from '../services/apiClient';
 import withAuthGuard from '../components/withAuthGuard';
-import dashboardHero from '../../photos/shirt_pics/sample4.jpg';
 
 function AdminDashboardPage() {
   const [orders, setOrders] = useState([]);
@@ -75,120 +74,99 @@ function AdminDashboardPage() {
     }
   };
 
+  const setProductField = (field, isNumber) => e =>
+    setNewProduct(p => ({ ...p, [field]: isNumber ? Number(e.target.value) : e.target.value }));
+
   return (
     <>
       <style>{dashboardCSS}</style>
-      <div className="admin-page">
-        <header className="admin-header">
-          <h1 className="admin-title">Admin Dashboard</h1>
-          <p className="admin-subtitle">{statusMessage || 'System operational'}</p>
-        </header>
-
-        <div className="admin-grid-top">
-          <section className="admin-card admin-card--metrics">
-            <h2 className="admin-card__title">Metrics</h2>
-            <div className="admin-metrics">
-              <div className="admin-metric"><span>Orders</span><strong>{orders.length}</strong></div>
-              <div className="admin-metric"><span>Products</span><strong>{products.length}</strong></div>
-              <div className="admin-metric"><span>Discounts</span><strong>{discounts.length}</strong></div>
-            </div>
-          </section>
-
-          <section className="admin-card">
-            <h2 className="admin-card__title">Discount Management</h2>
-            <div className="admin-form-row">
-              <input placeholder="Code" value={newDiscount.code} onChange={(e) => setNewDiscount((p) => ({ ...p, code: e.target.value.toUpperCase() }))} className="admin-input" />
-              <input type="number" min="1" max="100" value={newDiscount.discountPercent} onChange={(e) => setNewDiscount((p) => ({ ...p, discountPercent: Number(e.target.value) }))} className="admin-input" />
-              <button onClick={createDiscount} className="admin-btn">Add</button>
-            </div>
-          </section>
+      <div className="wrap page">
+        <div className="page-head">
+          <div>
+            <h1>Admin</h1>
+            <p role="status">{statusMessage || 'Orders, products and discount codes'}</p>
+          </div>
         </div>
 
-        <section className="admin-card admin-card--table">
-          <h2 className="admin-card__title">Recent Orders</h2>
-          <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.slice(0, 10).map((order) => (
-                  <tr key={order._id}>
-                    <td>{order.orderId}</td>
-                    <td><span className={`admin-badge admin-badge--${order.status}`}>{order.status}</span></td>
-                    <td>
-                      <select defaultValue={order.status} onChange={(e) => updateOrderStatus(order._id, e.target.value)} className="admin-select">
-                        {['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'].map(s => (
-                          <option key={s} value={s}>{s}</option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <dl className="adm__counts">
+          <div><dt>Orders</dt><dd>{orders.length}</dd></div>
+          <div><dt>Products</dt><dd>{products.length}</dd></div>
+          <div><dt>Discount codes</dt><dd>{discounts.length}</dd></div>
+        </dl>
 
-        <section className="admin-card">
-          <h2 className="admin-card__title">Add New Product</h2>
-          <div className="admin-product-form">
-            <input placeholder="Name" onChange={(e) => setNewProduct((p) => ({ ...p, name: e.target.value }))} className="admin-input" />
-            <input placeholder="Slug" onChange={(e) => setNewProduct((p) => ({ ...p, slug: e.target.value }))} className="admin-input" />
-            <input type="number" placeholder="Price" onChange={(e) => setNewProduct((p) => ({ ...p, price: Number(e.target.value) }))} className="admin-input" />
-            <input type="number" placeholder="Original Price" onChange={(e) => setNewProduct((p) => ({ ...p, originalPrice: Number(e.target.value) }))} className="admin-input" />
-            <input placeholder="Thumbnail URL" onChange={(e) => setNewProduct((p) => ({ ...p, thumbnail: e.target.value }))} className="admin-input" />
-            <input placeholder="Description" onChange={(e) => setNewProduct((p) => ({ ...p, description: e.target.value }))} className="admin-input admin-input--full" />
-          </div>
-          <button onClick={createProduct} className="admin-btn admin-btn--primary">Create Product</button>
-        </section>
+        <div className="adm__stack">
+          <section className="panel">
+            <h2>Recent orders</h2>
+            {orders.length === 0 ? <p className="hint">No orders yet.</p> : (
+              <div className="adm__scroll">
+                <table className="adm__table">
+                  <thead><tr><th>Order</th><th>Status</th><th>Change to</th></tr></thead>
+                  <tbody>
+                    {orders.slice(0, 10).map(order => (
+                      <tr key={order._id}>
+                        <td>{order.orderId}</td>
+                        <td><span className={`tag choice--cap ${STATUS_TAG[order.status] || 'tag--grey'}`}>{order.status}</span></td>
+                        <td>
+                          <select defaultValue={order.status} onChange={e => updateOrderStatus(order._id, e.target.value)} className="input" aria-label={`Status of order ${order.orderId}`}>
+                            {['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'].map(s => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="panel">
+            <h2>Add a discount code</h2>
+            <div className="adm__discount">
+              <label className="field"><span className="field__label">Code</span>
+                <input className="input" value={newDiscount.code} onChange={e => setNewDiscount(p => ({ ...p, code: e.target.value.toUpperCase() }))} /></label>
+              <label className="field"><span className="field__label">Percent off</span>
+                <input className="input" type="number" min="1" max="100" value={newDiscount.discountPercent} onChange={e => setNewDiscount(p => ({ ...p, discountPercent: Number(e.target.value) }))} /></label>
+              <button onClick={createDiscount} className="btn">Add code</button>
+            </div>
+          </section>
+
+          <section className="panel">
+            <h2>Add a product</h2>
+            <div className="fields">
+              <div className="field-row">
+                <label className="field"><span className="field__label">Name</span><input className="input" onChange={setProductField('name')} /></label>
+                <label className="field"><span className="field__label">Slug</span><input className="input" placeholder="linen-slim-fit" onChange={setProductField('slug')} /></label>
+                <label className="field"><span className="field__label">Price (Rs)</span><input className="input" type="number" onChange={setProductField('price', true)} /></label>
+                <label className="field"><span className="field__label">Price before discount (Rs)</span><input className="input" type="number" onChange={setProductField('originalPrice', true)} /></label>
+              </div>
+              <label className="field"><span className="field__label">Photo URL</span><input className="input" onChange={setProductField('thumbnail')} /></label>
+              <label className="field"><span className="field__label">Description</span><textarea className="input" rows={3} onChange={setProductField('description')} /></label>
+            </div>
+            <button onClick={createProduct} className="btn adm__save">Add product</button>
+          </section>
+        </div>
       </div>
     </>
   );
 }
 
+const STATUS_TAG = { pending: 'tag--red', delivered: 'tag--ink' };
+
 const dashboardCSS = `
-  .admin-page { max-width: var(--container-max); margin: 0 auto; padding: 100px 20px; }
-  .admin-header { margin-bottom: 40px; }
-  .admin-title { font-family: var(--font-display); font-size: 2.5rem; font-weight: 900; color: #ffffff; margin: 0; }
-  .admin-subtitle { font-size: 0.9rem; color: var(--color-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-
-  .admin-grid-top { display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 24px; }
-  @media (min-width: 900px) { .admin-grid-top { grid-template-columns: 1fr 1fr; } }
-
-  .admin-card { background: var(--color-bg-elevated); padding: 32px; border-radius: 8px; border: 1px solid var(--color-border); margin-bottom: 24px; }
-  .admin-card__title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: #ffffff; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); text-transform: uppercase; letter-spacing: 1px; }
-
-  .admin-metrics { display: flex; gap: 24px; }
-  .admin-metric { display: flex; flex-direction: column; gap: 4px; }
-  .admin-metric span { font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; font-weight: 700; }
-  .admin-metric strong { font-family: var(--font-display); font-size: 2rem; color: var(--color-gold); }
-
-  .admin-input, .admin-select { background: rgba(255,255,255,0.03); border: 1px solid var(--color-border); padding: 12px 16px; border-radius: 6px; color: #ffffff; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
-  .admin-input:focus { border-color: var(--color-gold); }
-  .admin-input--full { grid-column: 1 / -1; }
-
-  .admin-form-row { display: flex; gap: 12px; }
-  .admin-btn { padding: 12px 24px; background: var(--color-gold); color: #000000; border: none; border-radius: 6px; font-weight: 800; cursor: pointer; transition: all 0.2s; text-transform: uppercase; font-size: 0.8rem; }
-  .admin-btn:hover { background: var(--color-gold-light); transform: translateY(-1px); }
-  .admin-btn--primary { width: 100%; margin-top: 16px; padding: 16px; font-size: 0.9rem; }
-
-  .admin-table-wrap { overflow-x: auto; }
-  .admin-table { width: 100%; border-collapse: collapse; text-align: left; }
-  .admin-table th { padding: 12px; font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; font-weight: 800; border-bottom: 1px solid var(--color-border); }
-  .admin-table td { padding: 16px 12px; font-size: 0.9rem; color: #ffffff; border-bottom: 1px solid var(--color-border); }
-
-  .admin-badge { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
-  .admin-badge--pending { background: #6b4e00; color: #ffd700; }
-  .admin-badge--confirmed { background: #004d00; color: #00ff00; }
-  .admin-badge--shipped { background: #003366; color: #66ccff; }
-  .admin-badge--delivered { background: #2d5a27; color: #ffffff; }
-
-  .admin-product-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .adm__counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 32px; border-top: var(--baseline) solid var(--ink); }
+  .adm__counts div { display: flex; flex-direction: column-reverse; padding: 16px 12px 0 0; }
+  .adm__counts dt { color: var(--grey-3); }
+  .adm__counts dd { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+  .adm__stack { display: grid; gap: 20px; }
+  .adm__scroll { overflow-x: auto; }
+  .adm__table { width: 100%; min-width: 480px; border-collapse: collapse; text-align: left; }
+  .adm__table th { padding: 0 12px 10px 0; font-weight: 650; border-bottom: var(--baseline) solid var(--ink); }
+  .adm__table td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--grey-1); }
+  .adm__discount { display: grid; gap: 16px; align-items: end; }
+  .adm__save { margin-top: 22px; }
+  @media (min-width: 700px) { .adm__discount { grid-template-columns: 1fr 160px auto; } }
 `;
 
 export default withAuthGuard(AdminDashboardPage, { requiredRole: 'admin' });

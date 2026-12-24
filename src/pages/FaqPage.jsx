@@ -1,96 +1,70 @@
-import { Accordion, AccordionItem, AccordionHeader, AccordionPanel } from '../components/Accordion';
+// src/pages/FaqPage.jsx
 
-const faqs = [
+import { Accordion } from '../components/Accordion';
+import { BRAND } from '../config/brand';
+
+const FAQS = [
   {
-    id: 'q1',
-    question: 'What materials are used in Aam Admii shirts?',
-    answer: 'We source premium Egyptian cotton and fine linen blends to ensure maximum breathability, durability, and a luxurious feel. Our fabrics are carefully selected to provide all-day comfort without compromising on a crisp, professional look.',
+    id: 'delivery',
+    question: 'How much is delivery, and how long does it take?',
+    answer: 'Delivery is Rs 250, and free when your order is over Rs 5,000. We deliver within Pakistan in 3 to 5 working days.',
   },
   {
-    id: 'q2',
-    question: 'How do I care for my Aam Admii shirt?',
-    answer: 'For best results, machine wash cold on a gentle cycle with like colors. Avoid using bleach. Tumble dry on low or hang to dry. If needed, iron on a medium setting while the shirt is slightly damp.',
+    id: 'pay',
+    question: 'How can I pay?',
+    answer: 'Cash on delivery, bank transfer or EasyPaisa. You choose at checkout.',
   },
   {
-    id: 'q3',
-    question: 'Do you offer custom tailoring?',
-    answer: 'Currently, we offer a range of sizes designed to fit modern professionals impeccably. While we do not offer bespoke tailoring right now, our size guide is detailed to help you find your perfect fit.',
+    id: 'returns',
+    question: 'Can I return or exchange a shirt?',
+    answer: `Yes, within 14 days, as long as it is unworn, unwashed and still has its tags. Message us on WhatsApp at ${BRAND.phone} to start.`,
   },
   {
-    id: 'q4',
-    question: 'What is your return and exchange policy?',
-    answer: 'We offer a 14-day return and exchange policy for unworn, unwashed items with original tags attached. Please contact our support team at hello@aamadmii.com to initiate a return or exchange.',
+    id: 'fabric',
+    question: 'What are the shirts made of?',
+    answer: 'It depends on the shirt. The description on each product page tells you the fabric.',
   },
   {
-    id: 'q5',
-    question: 'Where are Aam Admii shirts manufactured?',
-    answer: 'Our shirts are proudly crafted in Karachi, Pakistan, by skilled artisans who have generations of experience in fine tailoring and garment manufacturing.',
+    id: 'care',
+    question: 'How do I wash my shirt?',
+    answer: 'Machine wash cold on a gentle cycle with similar colours, and skip the bleach. Hang it to dry or tumble dry on low. Iron on medium while it is slightly damp.',
   },
   {
-    id: 'q6',
-    question: 'How long does shipping take?',
-    answer: 'Standard shipping within Pakistan takes 3-5 business days. We also offer expedited shipping options at checkout. International shipping times vary by destination, typically ranging from 7-14 days.',
+    id: 'tailoring',
+    question: 'Do you make shirts to measure?',
+    answer: `Not at the moment. If you are between sizes, send your measurements to ${BRAND.phone} on WhatsApp and we will suggest one.`,
   },
   {
-    id: 'q7',
-    question: 'Do you ship internationally?',
-    answer: 'Yes! We ship to select countries worldwide. International shipping costs and estimated delivery times will be calculated at checkout based on your location.',
-  },
-  {
-    id: 'q8',
-    question: 'How can I track my order?',
-    answer: 'Once your order is dispatched, you will receive an email with a tracking number and a link to monitor your shipment\'s progress.',
+    id: 'track',
+    question: 'Where is my order?',
+    answer: `Message ${BRAND.phone} on WhatsApp with your name and order number and we will check for you.`,
   },
 ];
 
 function FaqPage() {
   return (
-    <div style={styles.page}>
-      <div style={styles.header}>
-        <h1 style={styles.title}>Frequently Asked Questions</h1>
-        <p style={styles.subtitle}>
-          Everything you need to know about Aam Admii and our products.
-        </p>
+    <>
+      <style>{faqCSS}</style>
+      <div className="wrap page faq">
+        <div className="faq__side">
+          <h1>Help</h1>
+          <p>Can't find it here? Ask a person.</p>
+          <a href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer" className="btn">WhatsApp {BRAND.phone}</a>
+        </div>
+        <Accordion items={FAQS} />
       </div>
-
-      <Accordion>
-        {faqs.map(faq => (
-          <AccordionItem key={faq.id} id={faq.id}>
-            <AccordionHeader>{faq.question}</AccordionHeader>
-            <AccordionPanel>{faq.answer}</AccordionPanel>
-          </AccordionItem>
-        ))}
-      </Accordion>
-    </div>
+    </>
   );
 }
 
-const styles = {
-  page: {
-    maxWidth: '1000px',
-    margin: '0 auto',
-    padding: '120px 24px 160px',
-  },
-  header: {
-    textAlign: 'center',
-    marginBottom: '80px',
-  },
-  title: {
-    fontSize: 'clamp(2.5rem, 6vw, 3.5rem)',
-    fontWeight: '900',
-    color: 'var(--color-text-primary)',
-    marginBottom: '20px',
-    letterSpacing: '-1px',
-    fontFamily: 'var(--font-display)',
-  },
-  subtitle: {
-    fontSize: '1.1rem',
-    color: 'var(--color-text-secondary)',
-    maxWidth: '500px',
-    margin: '0 auto',
-    lineHeight: '1.6',
-    fontFamily: 'var(--font-body)',
-  },
-};
+const faqCSS = `
+  .faq { display: grid; gap: 40px; align-content: start; }
+  .faq h1 { font-size: var(--text-hero); line-height: 0.92; }
+  .faq__side p { margin: 14px 0 22px; color: var(--grey-3); }
+  @media (min-width: 900px) {
+    .faq { grid-template-columns: 320px minmax(0, 1fr); gap: clamp(48px, 8vw, 120px); }
+    .faq__side { position: sticky; top: calc(var(--header-h) + 48px); align-self: start; }
+  }
+`;
 
 export default FaqPage;

@@ -81,72 +81,12 @@ function StatsBar({
 }
 
 const statCSS = `
-  .statsbar {
-    background: var(--color-bg-elevated);
-    border-bottom: 1px solid var(--color-border);
-  }
-  .statsbar__inner {
-    max-width: var(--container-max);
-    margin: 0 auto;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-  @media (min-width: 900px) {
-    .statsbar__inner { grid-template-columns: repeat(4, 1fr); }
-  }
-  .stat-item {
-    padding: 32px 16px;
-    text-align: center;
-    border-right: 1px solid var(--color-border);
-    border-bottom: 1px solid var(--color-border);
-    animation: slideUp 0.6s ease both;
-    position: relative;
-  }
-  @media (min-width: 900px) {
-    .stat-item { border-bottom: none; padding: 48px 20px; }
-  }
-  .stat-item:nth-child(2n) { border-right: none; }
-  @media (min-width: 900px) {
-    .stat-item:nth-child(2n) { border-right: 1px solid var(--color-border); }
-    .stat-item:last-child { border-right: none; }
-  }
-  .stat-item::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 2px;
-    background: var(--color-gold);
-    transition: width 0.6s ease;
-  }
-  .stat-item:hover::after { width: 40%; }
-  .stat-value {
-    font-family: var(--font-display);
-    font-size: clamp(1.8rem, 6vw, 2.8rem);
-    font-weight: 800;
-    color: var(--color-gold);
-    line-height: 1;
-    margin-bottom: 8px;
-  }
-  .stat-suffix {
-    font-size: 0.6em;
-    vertical-align: super;
-    color: var(--color-gold);
-    opacity: 0.8;
-  }
-  .stat-label {
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin: 0;
-    line-height: 1.4;
-  }
-
+  .statsbar__inner { max-width: var(--container); margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); border-top: var(--baseline) solid var(--ink); }
+  @media (min-width: 900px) { .statsbar__inner { grid-template-columns: repeat(4, 1fr); } }
+  .stat-item { padding: 18px 12px 24px 0; }
+  .stat-value { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-suffix { color: var(--red); }
+  .stat-label { margin-top: 6px; color: var(--grey-3); }
 `;
 
 export default StatsBar;

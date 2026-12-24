@@ -1,14 +1,17 @@
 // src/components/LazyImage.jsx
 
 import { useState, useEffect, useRef } from 'react';
-import { FALLBACK_IMAGE } from '../utils/imageFallback';
+import Logo from './Logo';
 
 function LazyImage({ src, alt, className, style, containerStyle, ...props }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isInView, setIsInView] = useState(false);
-  const [failedSrc, setFailedSrc] = useState(null);
-  const hasError = failedSrc === src;
+  const [hasError, setHasError] = useState(false);
   const wrapRef = useRef(null);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -32,28 +35,19 @@ function LazyImage({ src, alt, className, style, containerStyle, ...props }) {
         className="lazy-wrap"
         style={containerStyle}
       >
-        {/* Dark shimmer while loading */}
-        {!isLoaded && (
-          <div className="lazy-shimmer" />
-        )}
+        {/* The logo mark holds the space while loading, and stays if the photo fails */}
+        {(!isLoaded || hasError) && <Logo variant="mark" className="lazy-mark" />}
 
-        {isInView && (
+        {isInView && !hasError && (
           <img
-            src={hasError ? FALLBACK_IMAGE : src}
+            src={src}
             alt={alt}
             className={className}
-            onLoad={() => setIsLoaded(true)}
-            onError={() => {
-              setFailedSrc(src);
-              setIsLoaded(true); // Stop the shimmer
-            }}
             decoding="async"
-            style={{
-              ...style,
-              opacity: isLoaded ? 1 : 0,
-              transition: 'opacity 0.4s ease-out',
-            }}
             {...props}
+            onLoad={() => setIsLoaded(true)}
+            onError={() => setHasError(true)}
+            style={{ ...style, opacity: isLoaded ? undefined : 0 }}
           />
         )}
       </div>
@@ -62,28 +56,10 @@ function LazyImage({ src, alt, className, style, containerStyle, ...props }) {
 }
 
 const lazyCSS = `
-  .lazy-wrap {
-    position: absolute;
-    inset: 0;
-    background: #141414;
-    overflow: hidden;
-  }
-  .lazy-shimmer {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      90deg,
-      rgba(20,20,20,0) 0%,
-      rgba(255,255,255,0.03) 50%,
-      rgba(20,20,20,0) 100%
-    );
-    background-size: 200% 100%;
-    animation: lazyShimmer 1.5s infinite;
-  }
-  @keyframes lazyShimmer {
-    0% { background-position: -100% 0; }
-    100% { background-position: 100% 0; }
-  }
+  .lazy-wrap { position: absolute; inset: 0; overflow: hidden; background: var(--white-3); }
+  .lazy-wrap img { position: relative; transition: opacity 300ms ease-out, scale 700ms var(--ease); }
+  .lazy-mark { position: absolute; inset: 0; margin: auto; width: 34%; max-width: 96px; color: var(--grey-1); }
+  .lazy-mark .logo__dot { fill: var(--grey-1); }
 `;
 
 export default LazyImage;
