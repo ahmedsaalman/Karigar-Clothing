@@ -19,7 +19,7 @@ const NAV_LINKS = [
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCircling, setIsCircling] = useState(false);
-  const isOverBrand = useRef(false);
+  const isOverMark = useRef(false);
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlistContext();
   const { isAuthenticated, logout, user } = useAuth();
@@ -38,15 +38,15 @@ function Header() {
   }, [isMenuOpen]);
 
   // Mouse only: a tap has no "leave", so on a phone the dot would never stop.
-  function handleBrandEnter(e) {
+  function handleMarkEnter(e) {
     if (e.pointerType !== 'mouse') return;
-    isOverBrand.current = true;
+    isOverMark.current = true;
     setIsCircling(true);
   }
 
   // After the pointer leaves, the dot finishes its lap instead of jumping home.
   function handleLapEnd() {
-    if (!isOverBrand.current) setIsCircling(false);
+    if (!isOverMark.current) setIsCircling(false);
   }
 
   async function handleLogout() {
@@ -63,15 +63,16 @@ function Header() {
       <style>{headerCSS}</style>
       <header className="hdr">
         <div className="wrap hdr__row">
-          <Link
-            to="/"
-            className={`hdr__brand${isCircling ? ' is-circling' : ''}`}
-            aria-label="Libas Studio, home"
-            onPointerEnter={handleBrandEnter}
-            onPointerLeave={() => { isOverBrand.current = false; }}
-            onAnimationIteration={handleLapEnd}
-          >
-            <Logo variant="mark" className="hdr__mark" />
+          <Link to="/" className="hdr__brand" aria-label="Libas Studio, home">
+            {/* Only لباس sets the dot off, not the wordmark beside it */}
+            <span
+              className={`hdr__orbit${isCircling ? ' is-circling' : ''}`}
+              onPointerEnter={handleMarkEnter}
+              onPointerLeave={() => { isOverMark.current = false; }}
+              onAnimationIteration={handleLapEnd}
+            >
+              <Logo variant="mark" className="hdr__mark" />
+            </span>
             <Logo variant="wordmark" className="hdr__word" />
           </Link>
 
@@ -174,8 +175,9 @@ const headerCSS = `
   .hdr__brand { display: flex; align-items: center; gap: 13px; color: var(--ink); flex: none; min-height: 48px; }
   .hdr__mark { height: 44px; width: auto; overflow: visible; }
   .hdr__word { height: 12px; width: auto; }
-  .hdr__brand .logo__dot { transform-origin: 453px 449px; }
-  .hdr__brand.is-circling .logo__dot { animation: lap 1600ms linear infinite; }
+  .hdr__orbit { display: flex; }
+  .hdr__orbit .logo__dot { transform-origin: 453px 449px; pointer-events: none; } /* the moving dot must not count as hovering */
+  .hdr__orbit.is-circling .logo__dot { animation: lap 1600ms linear infinite; }
 
   .hdr__nav { display: flex; gap: 6px; margin-right: auto; margin-left: 12px; }
   .hdr__link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 13px; font-weight: 600; text-decoration: none; color: var(--ink); white-space: nowrap; transition: color var(--fast); }
