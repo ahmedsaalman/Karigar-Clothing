@@ -6,6 +6,9 @@
 - Start API: `npm run dev`.
 - Seed sample data: `npm run seed`.
 
+## Product photos
+Photos uploaded in the admin panel are saved in `backend/uploads`. To keep them on Cloudinary instead, set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `.env` (from Settings > API Keys in the Cloudinary console) and restart the API. Photos already in `backend/uploads` stay there and keep working.
+
 ## Auth Endpoints
 - `POST /api/auth/register`
 - `POST /api/auth/login`

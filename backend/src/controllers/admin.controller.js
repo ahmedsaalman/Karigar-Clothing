@@ -1,6 +1,3 @@
-const crypto = require('crypto');
-const fs = require('fs/promises');
-const path = require('path');
 const mongoose = require('mongoose');
 const Category = require('../models/Category');
 const DiscountCode = require('../models/DiscountCode');
@@ -8,9 +5,11 @@ const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Settings = require('../models/Settings');
 const User = require('../models/User');
+const loadEnv = require('../config/env');
+const { saveImage } = require('../services/images');
 const { escapeRegex, slugify, pick, httpError, getPaging } = require('../utils');
 
-const UPLOAD_DIR = path.resolve(__dirname, '../../uploads');
+const env = loadEnv();
 const LOST = ['cancelled', 'returned'];
 
 // ── Images ───────────────────────────────────────────────────
@@ -28,10 +27,8 @@ const uploadImage = async (req, res, next) => {
   try {
     const extension = Buffer.isBuffer(req.body) && detectImage(req.body);
     if (!extension) throw httpError(400, 'Only JPG, PNG and WebP images can be uploaded');
-    const name = `${crypto.randomUUID()}.${extension}`;
-    await fs.mkdir(UPLOAD_DIR, { recursive: true });
-    await fs.writeFile(path.join(UPLOAD_DIR, name), req.body);
-    res.status(201).json({ success: true, url: `/uploads/${name}` });
+    const url = await saveImage(req.body, extension, env.cloudinary);
+    res.status(201).json({ success: true, url });
   } catch (error) {
     next(error);
   }
