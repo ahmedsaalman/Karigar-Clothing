@@ -19,7 +19,7 @@ router.post(
   '/',
   [
     body('items').isArray({ min: 1 }).withMessage('Order items are required'),
-    body('items.*.productId').isMongoId().withMessage('Invalid product id'),
+    body('items.*.productId').isUUID().withMessage('Invalid product id'),
     body('items.*.size').trim().notEmpty().withMessage('Size is required'),
     body('items.*.quantity')
       .isInt({ min: 1, max: 20 })

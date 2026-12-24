@@ -1,21 +1,23 @@
 const { validationResult } = require('express-validator');
-const Cart = require('../models/Cart');
-const Product = require('../models/Product');
+const db = require('../config/db');
+const { isUuid } = require('../utils');
 
-const getOrCreateCart = async (userId) => {
-  let cart = await Cart.findOne({ user: userId });
-  if (!cart) {
-    cart = await Cart.create({ user: userId, items: [] });
-  }
-  return cart;
+const sendCart = async (req, res) => {
+  const items = await db.query(
+    `select json_build_object(
+              '_id', p.id, 'name', p.name, 'slug', p.slug, 'thumbnail', p.thumbnail,
+              'price', p.price, 'inStock', p.in_stock, 'stockCount', p.stock_count
+            ) as product, c.size, c.quantity
+     from cart_items c join products p on p.id = c.product_id
+     where c.user_id = $1 order by c.created_at`,
+    [req.user._id]
+  );
+  res.json({ success: true, cart: { user: req.user._id, items } });
 };
 
 const getMyCart = async (req, res, next) => {
   try {
-    const cart = await getOrCreateCart(req.user._id);
-    await cart.populate('items.product', 'name slug thumbnail price inStock stockCount');
-
-    res.json({ success: true, cart });
+    await sendCart(req, res);
   } catch (error) {
     next(error);
   }
@@ -29,7 +31,7 @@ const upsertCartItem = async (req, res, next) => {
     }
 
     const { productId, size, quantity } = req.body;
-    const product = await Product.findById(productId).select('stockCount inStock');
+    const product = await db.one('select stock_count, in_stock from products where id = $1', [productId]);
     if (!product || !product.inStock) {
       return res.status(400).json({ success: false, message: 'Product is unavailable' });
     }
@@ -37,20 +39,12 @@ const upsertCartItem = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Requested quantity is unavailable' });
     }
 
-    const cart = await getOrCreateCart(req.user._id);
-    const idx = cart.items.findIndex(
-      (item) => item.product.toString() === productId && item.size === size
+    await db.query(
+      `insert into cart_items (user_id, product_id, size, quantity) values ($1, $2, $3, $4)
+       on conflict (user_id, product_id, size) do update set quantity = excluded.quantity`,
+      [req.user._id, productId, size, quantity]
     );
-
-    if (idx >= 0) {
-      cart.items[idx].quantity = quantity;
-    } else {
-      cart.items.push({ product: productId, size, quantity });
-    }
-
-    await cart.save();
-    await cart.populate('items.product', 'name slug thumbnail price inStock stockCount');
-    res.json({ success: true, cart });
+    await sendCart(req, res);
   } catch (error) {
     next(error);
   }
@@ -59,14 +53,12 @@ const upsertCartItem = async (req, res, next) => {
 const removeCartItem = async (req, res, next) => {
   try {
     const { productId, size } = req.params;
-    const cart = await getOrCreateCart(req.user._id);
-    cart.items = cart.items.filter(
-      (item) => !(item.product.toString() === productId && item.size === size)
-    );
-    await cart.save();
-    await cart.populate('items.product', 'name slug thumbnail price inStock stockCount');
-
-    res.json({ success: true, cart });
+    if (isUuid(productId)) {
+      await db.query('delete from cart_items where user_id = $1 and product_id = $2 and size = $3', [
+        req.user._id, productId, size,
+      ]);
+    }
+    await sendCart(req, res);
   } catch (error) {
     next(error);
   }
@@ -74,10 +66,8 @@ const removeCartItem = async (req, res, next) => {
 
 const clearCart = async (req, res, next) => {
   try {
-    const cart = await getOrCreateCart(req.user._id);
-    cart.items = [];
-    await cart.save();
-    res.json({ success: true, cart });
+    await db.query('delete from cart_items where user_id = $1', [req.user._id]);
+    await sendCart(req, res);
   } catch (error) {
     next(error);
   }

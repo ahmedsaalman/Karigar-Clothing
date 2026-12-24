@@ -1,10 +1,18 @@
-# Aam Admii Backend API
+# Libas Studio API
 
 ## Setup
-- Copy `.env.example` to `.env`.
+- Copy `.env.example` to `.env` and set `DATABASE_URL` to a PostgreSQL database (see below).
 - Install dependencies: `npm install`.
 - Start API: `npm run dev`.
-- Seed sample data: `npm run seed`.
+- Fill a new, empty database: `npm run seed`, with `ADMIN_EMAIL` and `ADMIN_PASSWORD` set. It stops if there is already data.
+- Test: `npm test`. It starts its own temporary PostgreSQL, so nothing needs to be installed.
+
+## Database
+The tables are in `src/config/schema.sql` and are created when the API starts.
+
+On Supabase, copy the **Session pooler** address from **Connect**. The direct address only works over IPv6, which hosts such as Render do not support. `src/config/supabase-ca.crt` is Supabase's public certificate, used to check that the connection is really to Supabase.
+
+Row level security is on for every table and has no policies, so Supabase's public web API cannot read them. Keep that when adding a table.
 
 ## Product photos
 Photos uploaded in the admin panel are saved in `backend/uploads`. To keep them on Cloudinary instead, set `CLOUDINARY_URL` in `.env` (from Settings > API Keys in the Cloudinary console) and restart the API. Photos already in `backend/uploads` stay there and keep working.

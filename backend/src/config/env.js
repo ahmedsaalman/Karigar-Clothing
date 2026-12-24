@@ -1,4 +1,4 @@
-const requiredEnvKeys = ['MONGO_URI', 'JWT_SECRET', 'JWT_REFRESH_SECRET'];
+const requiredEnvKeys = ['DATABASE_URL', 'JWT_SECRET', 'JWT_REFRESH_SECRET'];
 
 const parseOrigins = (originsValue) => {
   if (!originsValue) {
@@ -9,6 +9,22 @@ const parseOrigins = (originsValue) => {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+};
+
+const parseDatabaseUrl = (value) => {
+  const url = value.trim();
+  const problem = (hint) => new Error(`DATABASE_URL is not right. ${hint}`);
+  if (/:\[[^\]]*\]@/.test(url)) {
+    throw problem('Put your database password in place of [YOUR-PASSWORD], without the [ ]');
+  }
+  let parsed;
+  try { parsed = new URL(url); } catch { /* reported below */ }
+  if (!/^postgres(ql)?:$/.test(parsed?.protocol) || !parsed.hostname || parsed.hash) {
+    throw problem(
+      'It must look like postgresql://USER:PASSWORD@HOST:5432/postgres, with a password of letters and numbers only'
+    );
+  }
+  return url;
 };
 
 // Optional: without it, uploaded photos are saved in backend/uploads
@@ -33,7 +49,7 @@ const loadEnv = () => {
   return {
     nodeEnv: process.env.NODE_ENV || 'development',
     port: Number(process.env.PORT || 5000),
-    mongoUri: process.env.MONGO_URI,
+    databaseUrl: parseDatabaseUrl(process.env.DATABASE_URL),
     jwtSecret: process.env.JWT_SECRET,
     jwtExpire: process.env.JWT_EXPIRE || '15m',
     jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,

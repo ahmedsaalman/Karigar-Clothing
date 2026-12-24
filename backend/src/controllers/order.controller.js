@@ -1,12 +1,14 @@
-const Order = require('../models/Order');
-const Product = require('../models/Product');
-const DiscountCode = require('../models/DiscountCode');
-const Cart = require('../models/Cart');
-const Settings = require('../models/Settings');
+const crypto = require('crypto');
 const { validationResult } = require('express-validator');
-const { escapeRegex, httpError, getPaging } = require('../utils');
+const db = require('../config/db');
+const { SELECT_ORDER, findOrder } = require('../services/orders');
+const { contains, trimmed, pick, httpError, getPaging } = require('../utils');
 
-const { ORDER_STATUSES, PAYMENT_STATUSES } = Order;
+const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
+const PAYMENT_STATUSES = ['unpaid', 'paid', 'refunded'];
+const ADDRESS_FIELDS = [
+  'firstName', 'lastName', 'email', 'phone', 'address', 'city', 'province', 'postalCode',
+];
 
 // Cancelled and returned orders are final: their stock is already back on sale
 const NEXT_STATUSES = {
@@ -18,52 +20,53 @@ const NEXT_STATUSES = {
   returned: [],
 };
 
-// The stock check and the decrease happen in one database operation, so two
-// customers can never buy the same last item.
-const takeStock = async (item) => {
-  const { modifiedCount } = await Product.updateOne(
-    { _id: item.product, stockCount: { $gte: item.quantity } },
-    { $inc: { stockCount: -item.quantity } }
-  );
-  if (!modifiedCount) return false;
-  await Product.updateOne({ _id: item.product, stockCount: 0 }, { inStock: false });
-  return true;
+const forCustomer = (order) => ({ ...order, adminNote: undefined });
+
+const newOrderId = () => {
+  const timestamp = Date.now().toString(36).slice(-6);
+  return `LS-${timestamp}${crypto.randomBytes(2).toString('hex')}`.toUpperCase();
 };
 
-const returnStock = (items) =>
-  Promise.all(
-    items.map((item) =>
-      Product.updateOne(
-        { _id: item.product },
-        { $inc: { stockCount: item.quantity }, $set: { inStock: true } }
-      )
-    )
-  );
+// Always in the same order, so two orders never wait for each other's products
+const byProduct = (items) => [...items].sort((a, b) => (a.product < b.product ? -1 : 1));
 
-const claimDiscount = async (code) => {
-  const discount = await DiscountCode.findOneAndUpdate(
-    {
-      code: String(code).trim().toUpperCase(),
-      isActive: true,
-      $and: [
-        { $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }] },
-        { $or: [{ usageLimit: null }, { $expr: { $lt: ['$usageCount', '$usageLimit'] } }] },
-      ],
-    },
-    { $inc: { usageCount: 1 } },
-    { returnDocument: 'after' }
+// The stock check and the decrease happen in one database operation, so two
+// customers can never buy the same last item.
+const takeStock = async (tx, items) => {
+  for (const item of byProduct(items)) {
+    const taken = await tx.one(
+      `update products set stock_count = stock_count - $2
+       where id = $1 and stock_count >= $2 returning id`,
+      [item.product, item.quantity]
+    );
+    if (!taken) throw httpError(400, `Not enough stock left for ${item.name}`);
+  }
+};
+
+const returnStock = async (tx, items) => {
+  for (const item of byProduct(items)) {
+    await tx.query('update products set stock_count = stock_count + $2 where id = $1', [
+      item.product, item.quantity,
+    ]);
+  }
+};
+
+const claimDiscount = async (tx, code) => {
+  const discount = await tx.one(
+    `update discount_codes set usage_count = usage_count + 1
+     where code = $1 and is_active
+       and (expires_at is null or expires_at > now())
+       and (usage_limit is null or usage_count < usage_limit)
+     returning *`,
+    [String(code).trim().toUpperCase()]
   );
   if (!discount) throw httpError(400, 'Discount code is invalid, expired or fully used');
   return discount;
 };
 
 // ── POST /api/orders ─────────────────────────────────────────
-// Works on any MongoDB setup (no transactions): if a step fails, the steps
-// before it are undone.
+// One transaction: if any step fails, no stock or discount use is taken.
 const placeOrder = async (req, res, next) => {
-  const taken = [];
-  let discount = null;
-
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -72,69 +75,61 @@ const placeOrder = async (req, res, next) => {
 
     const { items, shippingAddress, paymentMethod, orderNotes, discountCode } = req.body;
 
-    const products = await Product.find({
-      _id: { $in: items.map((item) => item.productId) },
-      isActive: { $ne: false },
-    });
-    const byId = new Map(products.map((product) => [product.id, product]));
+    const order = await db.transaction(async (tx) => {
+      const products = await tx.query(
+        'select * from products where id = any($1::uuid[]) and is_active',
+        [items.map((item) => item.productId)]
+      );
+      const byId = new Map(products.map((product) => [product._id, product]));
 
-    const orderItems = items.map((item) => {
-      const product = byId.get(String(item.productId).toLowerCase());
-      if (!product) throw httpError(400, 'A product in your cart is no longer available');
-      if (!product.sizes.includes(item.size)) {
-        throw httpError(400, `${product.name} is not available in size ${item.size}`);
+      const orderItems = items.map((item) => {
+        const product = byId.get(String(item.productId).toLowerCase());
+        if (!product) throw httpError(400, 'A product in your cart is no longer available');
+        if (!product.sizes.includes(item.size)) {
+          throw httpError(400, `${product.name} is not available in size ${item.size}`);
+        }
+        return {
+          product: product._id,
+          name: product.name,
+          price: product.price,
+          size: item.size,
+          color: product.colorNames.includes(item.color) ? item.color : '',
+          quantity: Number(item.quantity),
+          image: product.thumbnail,
+        };
+      });
+
+      const discount = discountCode ? await claimDiscount(tx, discountCode) : null;
+      await takeStock(tx, orderItems);
+
+      const { shippingFee, freeShippingThreshold } = await tx.one('select * from settings');
+      const subtotal = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const discountPercent = discount?.discountPercent || 0;
+      const discounted = subtotal - Math.round(subtotal * (discountPercent / 100));
+      const shipping = discounted >= freeShippingThreshold ? 0 : shippingFee;
+
+      const { _id } = await tx.insert('orders', {
+        orderId: newOrderId(),
+        userId: req.user._id,
+        shippingAddress: pick(shippingAddress, ADDRESS_FIELDS),
+        paymentMethod,
+        orderNotes: orderNotes || '',
+        discountCode: discount?.code || null,
+        discountPercent,
+        subtotal,
+        shipping,
+        grandTotal: discounted + shipping,
+        statusHistory: JSON.stringify([{ status: 'pending', at: new Date() }]),
+      });
+      for (const [position, { product, ...item }] of orderItems.entries()) {
+        await tx.insert('order_items', { ...item, orderId: _id, productId: product, position });
       }
-      return {
-        product: product._id,
-        name: product.name,
-        price: product.price,
-        size: item.size,
-        color: product.colorNames.includes(item.color) ? item.color : '',
-        quantity: Number(item.quantity),
-        image: product.thumbnail,
-      };
+      await tx.query('delete from cart_items where user_id = $1', [req.user._id]);
+      return findOrder(_id, tx);
     });
 
-    if (discountCode) discount = await claimDiscount(discountCode);
-
-    for (const item of orderItems) {
-      if (!(await takeStock(item))) {
-        throw httpError(400, `Not enough stock left for ${item.name}`);
-      }
-      taken.push(item);
-    }
-
-    const { shippingFee, freeShippingThreshold } = await Settings.get();
-    const subtotal = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const discountPercent = discount?.discountPercent || 0;
-    const discounted = subtotal - Math.round(subtotal * (discountPercent / 100));
-    const shipping = discounted >= freeShippingThreshold ? 0 : shippingFee;
-
-    const order = await Order.create({
-      user: req.user._id,
-      items: orderItems,
-      shippingAddress,
-      paymentMethod,
-      orderNotes: orderNotes || '',
-      discountCode: discount?.code || null,
-      discountPercent,
-      subtotal,
-      shipping,
-      grandTotal: discounted + shipping,
-      statusHistory: [{ status: 'pending' }],
-    });
-
-    // The order is already saved, so a failure here must not undo it
-    await Cart.updateOne({ user: req.user._id }, { $set: { items: [] } }).catch((err) =>
-      console.error('Could not clear cart:', err.message)
-    );
-
-    res.status(201).json({ success: true, order });
+    res.status(201).json({ success: true, order: forCustomer(order) });
   } catch (error) {
-    await Promise.all([
-      returnStock(taken),
-      discount && DiscountCode.updateOne({ _id: discount._id }, { $inc: { usageCount: -1 } }),
-    ]).catch((err) => console.error('Could not undo a failed order:', err.message));
     next(error);
   }
 };
@@ -142,10 +137,10 @@ const placeOrder = async (req, res, next) => {
 // ── GET /api/orders  (current user's orders) ─────────────────
 const getMyOrders = async (req, res, next) => {
   try {
-    const orders = await Order.find({ user: req.user._id })
-      .select('-adminNote')
-      .sort({ createdAt: -1 });
-    res.json({ success: true, count: orders.length, orders });
+    const orders = await db.query(`${SELECT_ORDER} where o.user_id = $1 order by o.created_at desc`, [
+      req.user._id,
+    ]);
+    res.json({ success: true, count: orders.length, orders: orders.map(forCustomer) });
   } catch (error) {
     next(error);
   }
@@ -155,16 +150,16 @@ const getMyOrders = async (req, res, next) => {
 const getOrderById = async (req, res, next) => {
   try {
     const isAdmin = req.user.role === 'admin';
-    const query = Order.findById(req.params.id);
-    if (isAdmin) query.populate('user', 'name email');
-    else query.select('-adminNote');
-
-    const order = await query;
+    const order = await findOrder(req.params.id);
     // Users can only view their own orders; admins can view all
-    if (!order || (!isAdmin && !order.user.equals(req.user._id))) {
+    if (!order || (!isAdmin && order.userId !== req.user._id)) {
       throw httpError(404, 'Order not found');
     }
-    res.json({ success: true, order, nextStatuses: isAdmin ? NEXT_STATUSES[order.status] : [] });
+    res.json({
+      success: true,
+      order: isAdmin ? order : forCustomer(order),
+      nextStatuses: isAdmin ? NEXT_STATUSES[order.status] : [],
+    });
   } catch (error) {
     next(error);
   }
@@ -176,31 +171,28 @@ const getAllOrders = async (req, res, next) => {
   try {
     const { page, limit, skip } = getPaging(req.query);
     const { search, status, payment, from, to } = req.query;
-    const filter = {};
+    const where = ['true'];
+    const params = [];
 
-    if (ORDER_STATUSES.includes(status)) filter.status = status;
-    if (PAYMENT_STATUSES.includes(payment)) filter.paymentStatus = payment;
-    if (from || to) {
-      filter.createdAt = {};
-      if (from) filter.createdAt.$gte = new Date(from);
-      if (to) filter.createdAt.$lte = new Date(to);
-    }
+    if (ORDER_STATUSES.includes(status)) where.push(`o.status = $${params.push(status)}`);
+    if (PAYMENT_STATUSES.includes(payment)) where.push(`o.payment_status = $${params.push(payment)}`);
+    if (from) where.push(`o.created_at >= $${params.push(String(from))}`);
+    if (to) where.push(`o.created_at <= $${params.push(String(to))}`);
     if (search) {
-      const regex = { $regex: escapeRegex(String(search).trim()), $options: 'i' };
-      filter.$or = [
-        { orderId: regex },
-        { 'shippingAddress.firstName': regex },
-        { 'shippingAddress.lastName': regex },
-        { 'shippingAddress.email': regex },
-        { 'shippingAddress.phone': regex },
-        { 'shippingAddress.city': regex },
-      ];
+      const fields = ['firstName', 'lastName', 'email', 'phone', 'city']
+        .map((field) => `o.shipping_address->>'${field}'`);
+      where.push(`concat_ws(' ', o.order_id, ${fields.join(', ')}) ilike $${params.push(contains(search))}`);
     }
 
-    const [orders, total, counts] = await Promise.all([
-      Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('user', 'name email'),
-      Order.countDocuments(filter),
-      Order.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    const matching = `where ${where.join(' and ')}`;
+    const [orders, { total }, counts] = await Promise.all([
+      db.query(
+        `${SELECT_ORDER} ${matching} order by o.created_at desc, o.id
+         limit $${params.length + 1} offset $${params.length + 2}`,
+        [...params, limit, skip]
+      ),
+      db.one(`select count(*) as total from orders o ${matching}`, params),
+      db.query('select status, count(*) from orders group by status'),
     ]);
 
     res.json({
@@ -210,7 +202,7 @@ const getAllOrders = async (req, res, next) => {
       total,
       page,
       limit,
-      statusCounts: Object.fromEntries(counts.map((c) => [c._id, c.count])),
+      statusCounts: Object.fromEntries(counts.map((c) => [c.status, c.count])),
     });
   } catch (error) {
     next(error);
@@ -223,25 +215,24 @@ const updateOrderStatus = async (req, res, next) => {
     const { status } = req.body;
     if (!ORDER_STATUSES.includes(status)) throw httpError(400, 'Invalid status value');
 
-    const current = await Order.findById(req.params.id);
-    if (!current) throw httpError(404, 'Order not found');
-    if (!NEXT_STATUSES[current.status].includes(status)) {
-      throw httpError(400, `A ${current.status} order cannot be changed to ${status}`);
-    }
+    const order = await db.transaction(async (tx) => {
+      // Locked until we finish, so a double click cannot restock twice
+      const current = await tx.one('select * from orders where id = $1 for update', [req.params.id]);
+      if (!current) throw httpError(404, 'Order not found');
+      if (!NEXT_STATUSES[current.status].includes(status)) {
+        throw httpError(400, `A ${current.status} order cannot be changed to ${status}`);
+      }
 
-    const changes = { status };
-    // Cash on delivery is collected when the parcel is handed over
-    if (status === 'delivered' && current.paymentMethod === 'cod') changes.paymentStatus = 'paid';
-
-    // Matching on the old status means a double click cannot restock twice
-    const order = await Order.findOneAndUpdate(
-      { _id: current._id, status: current.status },
-      { $set: changes, $push: { statusHistory: { status, at: new Date() } } },
-      { returnDocument: 'after' }
-    ).populate('user', 'name email');
-    if (!order) throw httpError(409, 'This order was just changed by someone else. Reload and try again.');
-
-    if (status === 'cancelled' || status === 'returned') await returnStock(order.items);
+      await tx.update('orders', current._id, {
+        status,
+        statusHistory: JSON.stringify([...current.statusHistory, { status, at: new Date() }]),
+        // Cash on delivery is collected when the parcel is handed over
+        ...(status === 'delivered' && current.paymentMethod === 'cod' && { paymentStatus: 'paid' }),
+      });
+      const changed = await findOrder(current._id, tx);
+      if (status === 'cancelled' || status === 'returned') await returnStock(tx, changed.items);
+      return changed;
+    });
 
     res.json({ success: true, order, nextStatuses: NEXT_STATUSES[order.status] });
   } catch (error) {
@@ -252,12 +243,10 @@ const updateOrderStatus = async (req, res, next) => {
 // ── PATCH /api/orders/:id  (admin only) ──────────────────────
 const updateOrderDetails = async (req, res, next) => {
   try {
-    const order = await Order.findById(req.params.id).populate('user', 'name email');
-    if (!order) throw httpError(404, 'Order not found');
-    for (const key of ['paymentStatus', 'courier', 'trackingNumber', 'adminNote']) {
-      if (req.body[key] !== undefined) order[key] = req.body[key];
-    }
-    await order.save();
+    const changes = pick(req.body, ['paymentStatus', 'courier', 'trackingNumber', 'adminNote']);
+    for (const key of Object.keys(changes)) changes[key] = trimmed(changes[key]);
+    if (!(await db.update('orders', req.params.id, changes))) throw httpError(404, 'Order not found');
+    const order = await findOrder(req.params.id);
     res.json({ success: true, order, nextStatuses: NEXT_STATUSES[order.status] });
   } catch (error) {
     next(error);

@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+const { findUser } = require('../services/users');
 const loadEnv = require('../config/env');
 
 const env = loadEnv();
@@ -25,7 +25,7 @@ const protect = async (req, res, next) => {
   try {
     const decoded = jwt.verify(token, env.jwtSecret);
     // Attach user to request (without password)
-    req.user = await User.findById(decoded.id).select('-password');
+    req.user = await findUser(decoded.id);
 
     if (!req.user) {
       return res.status(401).json({ success: false, message: 'User no longer exists' });

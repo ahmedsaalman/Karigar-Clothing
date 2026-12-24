@@ -1,16 +1,12 @@
-const mongoose = require('mongoose');
-const Category = require('../models/Category');
-const DiscountCode = require('../models/DiscountCode');
-const Order = require('../models/Order');
-const Product = require('../models/Product');
-const Settings = require('../models/Settings');
-const User = require('../models/User');
+const db = require('../config/db');
 const loadEnv = require('../config/env');
 const { saveImage } = require('../services/images');
-const { escapeRegex, slugify, pick, httpError, getPaging } = require('../utils');
+const { PUBLIC_COLUMNS, findUser } = require('../services/users');
+const { SELECT_ORDER } = require('../services/orders');
+const { getSettings: loadSettings } = require('../services/settings');
+const { contains, isUuid, trimmed, slugify, pick, httpError, getPaging } = require('../utils');
 
 const env = loadEnv();
-const LOST = ['cancelled', 'returned'];
 
 // ── Images ───────────────────────────────────────────────────
 // Trust the file's first bytes, not its name or declared type
@@ -37,16 +33,12 @@ const uploadImage = async (req, res, next) => {
 // ── Categories ───────────────────────────────────────────────
 const getCategories = async (req, res, next) => {
   try {
-    await Category.ensureDefaults();
-    const [categories, counts] = await Promise.all([
-      Category.find().sort({ name: 1 }).lean(),
-      Product.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }]),
-    ]);
-    const countOf = new Map(counts.map((c) => [c._id, c.count]));
-    res.json({
-      success: true,
-      categories: categories.map((c) => ({ ...c, productCount: countOf.get(c.slug) || 0 })),
-    });
+    const categories = await db.query(
+      `select c.*, count(p.id) as product_count
+       from categories c left join products p on p.category = c.slug
+       group by c.id order by c.name`
+    );
+    res.json({ success: true, categories });
   } catch (error) {
     next(error);
   }
@@ -56,8 +48,8 @@ const createCategory = async (req, res, next) => {
   try {
     const slug = slugify(req.body.name || '');
     if (!slug) throw httpError(400, 'Category name is required');
-    if (await Category.exists({ slug })) throw httpError(400, 'This category already exists');
-    const category = await Category.create({ name: req.body.name, slug });
+    if (await db.one('select id from categories where slug = $1', [slug])) throw httpError(400, 'This category already exists');
+    const category = await db.insert('categories', { name: trimmed(req.body.name), slug });
     res.status(201).json({ success: true, category });
   } catch (error) {
     next(error);
@@ -66,11 +58,11 @@ const createCategory = async (req, res, next) => {
 
 const deleteCategory = async (req, res, next) => {
   try {
-    const category = await Category.findById(req.params.id);
+    const category = await db.one('select * from categories where id = $1', [req.params.id]);
     if (!category) throw httpError(404, 'Category not found');
-    const used = await Product.countDocuments({ category: category.slug });
+    const { used } = await db.one('select count(*) as used from products where category = $1', [category.slug]);
     if (used) throw httpError(400, `Move or delete the ${used} product(s) in this category first`);
-    await category.deleteOne();
+    await db.query('delete from categories where id = $1', [category._id]);
     res.json({ success: true });
   } catch (error) {
     next(error);
@@ -80,10 +72,12 @@ const deleteCategory = async (req, res, next) => {
 // ── Discounts ────────────────────────────────────────────────
 const updateDiscount = async (req, res, next) => {
   try {
-    const discount = await DiscountCode.findById(req.params.id);
+    const discount = await db.update(
+      'discount_codes',
+      req.params.id,
+      pick(req.body, ['discountPercent', 'isActive', 'expiresAt', 'usageLimit'])
+    );
     if (!discount) throw httpError(404, 'Discount not found');
-    discount.set(pick(req.body, ['discountPercent', 'isActive', 'expiresAt', 'usageLimit']));
-    await discount.save();
     res.json({ success: true, discount });
   } catch (error) {
     next(error);
@@ -92,7 +86,7 @@ const updateDiscount = async (req, res, next) => {
 
 const deleteDiscount = async (req, res, next) => {
   try {
-    const discount = await DiscountCode.findByIdAndDelete(req.params.id);
+    const discount = await db.one('delete from discount_codes where id = $1 returning id', [req.params.id]);
     if (!discount) throw httpError(404, 'Discount not found');
     res.json({ success: true });
   } catch (error) {
@@ -104,42 +98,28 @@ const deleteDiscount = async (req, res, next) => {
 const getCustomers = async (req, res, next) => {
   try {
     const { page, limit, skip } = getPaging(req.query);
-    const match = {};
-    if (['customer', 'admin'].includes(req.query.role)) match.role = req.query.role;
+    const where = ['true'];
+    const params = [];
+    if (['customer', 'admin'].includes(req.query.role)) where.push(`u.role = $${params.push(req.query.role)}`);
     if (req.query.search) {
-      const regex = { $regex: escapeRegex(String(req.query.search).trim()), $options: 'i' };
-      match.$or = [{ name: regex }, { email: regex }];
+      where.push(`concat_ws(' ', u.name, u.email) ilike $${params.push(contains(req.query.search))}`);
     }
-    const sort = {
-      spent: { totalSpent: -1, _id: -1 },
-      orders: { orderCount: -1, _id: -1 },
-    }[req.query.sort] || { createdAt: -1, _id: -1 };
+    const sort = { spent: 'total_spent desc', orders: 'order_count desc' }[req.query.sort];
+    const matching = `where ${where.join(' and ')}`;
 
-    const [customers, total] = await Promise.all([
-      User.aggregate([
-        { $match: match },
-        { $lookup: { from: 'orders', localField: '_id', foreignField: 'user', as: 'orders' } },
-        {
-          $project: {
-            name: 1, email: 1, role: 1, isBlocked: 1, createdAt: 1, lastLoginAt: 1,
-            orderCount: { $size: '$orders' },
-            totalSpent: {
-              $sum: {
-                $map: {
-                  input: '$orders',
-                  as: 'o',
-                  in: { $cond: [{ $in: ['$$o.status', LOST] }, 0, '$$o.grandTotal'] },
-                },
-              },
-            },
-            lastOrderAt: { $max: '$orders.createdAt' },
-          },
-        },
-        { $sort: sort },
-        { $skip: skip },
-        { $limit: limit },
-      ]),
-      User.countDocuments(match),
+    const [customers, { total }] = await Promise.all([
+      db.query(
+        `select u.id, u.name, u.email, u.role, u.is_blocked, u.created_at, u.last_login_at,
+           count(o.id) as order_count,
+           coalesce(sum(o.grand_total) filter (where o.status not in ('cancelled', 'returned')), 0) as total_spent,
+           max(o.created_at) as last_order_at
+         from users u left join orders o on o.user_id = u.id
+         ${matching} group by u.id
+         order by ${sort || 'u.created_at desc'}, u.id
+         limit $${params.length + 1} offset $${params.length + 2}`,
+        [...params, limit, skip]
+      ),
+      db.one(`select count(*) as total from users u ${matching}`, params),
     ]);
     res.json({ success: true, customers, total, page, limit });
   } catch (error) {
@@ -149,9 +129,11 @@ const getCustomers = async (req, res, next) => {
 
 const getCustomer = async (req, res, next) => {
   try {
-    const customer = await User.findById(req.params.id);
+    const customer = await findUser(req.params.id);
     if (!customer) throw httpError(404, 'Customer not found');
-    const orders = await Order.find({ user: customer._id }).sort({ createdAt: -1 });
+    const orders = await db.query(`${SELECT_ORDER} where o.user_id = $1 order by o.created_at desc`, [
+      customer._id,
+    ]);
     res.json({ success: true, customer, orders });
   } catch (error) {
     next(error);
@@ -160,18 +142,22 @@ const getCustomer = async (req, res, next) => {
 
 const updateCustomer = async (req, res, next) => {
   try {
-    if (req.user._id.equals(req.params.id)) {
+    if (req.user._id === req.params.id.toLowerCase()) {
       throw httpError(400, 'You cannot change your own access');
     }
-    const user = await User.findById(req.params.id);
+    const user = await findUser(req.params.id);
     if (!user) throw httpError(404, 'Customer not found');
 
-    if (['customer', 'admin'].includes(req.body.role)) user.role = req.body.role;
-    if (typeof req.body.isBlocked === 'boolean') user.isBlocked = req.body.isBlocked;
-    // Ends every session the person has open
-    if (user.isModified()) user.tokenVersion += 1;
-    await user.save();
-    res.json({ success: true, customer: user });
+    const role = ['customer', 'admin'].includes(req.body.role) ? req.body.role : user.role;
+    const isBlocked = typeof req.body.isBlocked === 'boolean' ? req.body.isBlocked : user.isBlocked;
+    const changed = role !== user.role || isBlocked !== user.isBlocked;
+    // A new token version ends every session the person has open
+    const customer = await db.one(
+      `update users set role = $2, is_blocked = $3, token_version = token_version + $4, updated_at = now()
+       where id = $1 returning ${PUBLIC_COLUMNS}`,
+      [user._id, role, isBlocked, changed ? 1 : 0]
+    );
+    res.json({ success: true, customer });
   } catch (error) {
     next(error);
   }
@@ -180,7 +166,7 @@ const updateCustomer = async (req, res, next) => {
 // ── Settings ─────────────────────────────────────────────────
 const getSettings = async (req, res, next) => {
   try {
-    res.json({ success: true, settings: await Settings.get() });
+    res.json({ success: true, settings: await loadSettings() });
   } catch (error) {
     next(error);
   }
@@ -188,14 +174,12 @@ const getSettings = async (req, res, next) => {
 
 const updateSettings = async (req, res, next) => {
   try {
-    const settings = await Settings.get();
-    settings.set(
-      pick(req.body, [
-        'shippingFee', 'freeShippingThreshold', 'lowStockThreshold', 'supportPhone',
-        'bankName', 'bankAccountTitle', 'bankAccountNumber', 'easypaisaNumber',
-      ])
-    );
-    await settings.save();
+    const changes = pick(req.body, [
+      'shippingFee', 'freeShippingThreshold', 'lowStockThreshold', 'supportPhone',
+      'bankName', 'bankAccountTitle', 'bankAccountNumber', 'easypaisaNumber',
+    ]);
+    for (const key of Object.keys(changes)) changes[key] = trimmed(changes[key]);
+    const settings = await db.update('settings', 1, changes);
     res.json({ success: true, settings });
   } catch (error) {
     next(error);
@@ -203,7 +187,7 @@ const updateSettings = async (req, res, next) => {
 };
 
 const requireId = (req, res, next, id) =>
-  mongoose.isValidObjectId(id) ? next() : next(httpError(404, 'Not found'));
+  isUuid(id) ? next() : next(httpError(404, 'Not found'));
 
 module.exports = {
   uploadImage,

@@ -1,12 +1,12 @@
 const express = require('express');
-const Settings = require('../models/Settings');
+const { getSettings } = require('../services/settings');
 
 const router = express.Router();
 
 // ── GET /api/store — what the shop needs for cart and checkout ──
 router.get('/', async (req, res, next) => {
   try {
-    const s = await Settings.get();
+    const s = await getSettings();
     res.json({
       success: true,
       store: {

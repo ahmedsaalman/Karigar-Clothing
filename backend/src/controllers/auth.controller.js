@@ -1,8 +1,10 @@
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
-const User = require('../models/User');
+const db = require('../config/db');
+const { createUser, findUser, hashPassword, passwordMatches } = require('../services/users');
 const loadEnv = require('../config/env');
+const { isUuid } = require('../utils');
 
 const env = loadEnv();
 
@@ -34,12 +36,13 @@ const toMilliseconds = (duration) => {
   return 7 * 24 * 60 * 60 * 1000;
 };
 
-const issueAuthCookies = (res, user) => {
+// Signs in this device and stores any other changes to the user
+const startSession = async (res, user, changes = {}) => {
   const nonce = crypto.randomUUID();
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user, nonce);
 
-  user.refreshTokenHash = hashToken(refreshToken);
+  await db.update('users', user._id, { ...changes, refreshTokenHash: hashToken(refreshToken) });
 
   res.cookie(
     env.accessTokenCookieName,
@@ -52,7 +55,7 @@ const issueAuthCookies = (res, user) => {
     getCookieOptions(toMilliseconds(env.jwtRefreshExpire))
   );
 
-  return { accessToken, refreshToken };
+  return accessToken;
 };
 
 const clearAuthCookies = (res) => {
@@ -77,14 +80,13 @@ const register = async (req, res, next) => {
     }
 
     // Check if email already in use
-    const existing = await User.findOne({ email });
+    const existing = await db.one('select id from users where email = $1', [email]);
     if (existing) {
       return res.status(400).json({ success: false, message: 'Email already registered' });
     }
 
-    const user = new User({ name, email, password, role });
-    const { accessToken } = issueAuthCookies(res, user);
-    await user.save();
+    const user = await createUser({ name, email, password, role });
+    const accessToken = await startSession(res, user);
 
     res.status(201).json({
       success: true,
@@ -112,13 +114,12 @@ const login = async (req, res, next) => {
     const { email, password } = req.body;
     const identifier = (email || '').trim().toLowerCase();
 
-    // Find user and explicitly include password for comparison
-    const user = await User.findOne({ email: identifier }).select('+password');
+    const user = await db.one('select * from users where email = $1', [identifier]);
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
-    const isMatch = await user.matchPassword(password);
+    const isMatch = await passwordMatches(password, user);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
@@ -127,9 +128,7 @@ const login = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'This account has been blocked' });
     }
 
-    user.lastLoginAt = new Date();
-    const { accessToken } = issueAuthCookies(res, user);
-    await user.save();
+    const accessToken = await startSession(res, user, { lastLoginAt: new Date() });
 
     res.json({
       success: true,
@@ -161,7 +160,7 @@ const refreshToken = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid refresh token' });
     }
 
-    const user = await User.findById(decoded.id).select('+refreshTokenHash');
+    const user = await findUser(decoded.id, '*');
     if (!user || !user.refreshTokenHash) {
       clearAuthCookies(res);
       return res.status(401).json({ success: false, message: 'Session expired' });
@@ -175,15 +174,12 @@ const refreshToken = async (req, res, next) => {
       crypto.timingSafeEqual(storedBuffer, incomingBuffer);
 
     if (!hashesMatch || user.tokenVersion !== decoded.version) {
-      user.refreshTokenHash = null;
-      await user.save();
+      await db.update('users', user._id, { refreshTokenHash: null });
       clearAuthCookies(res);
       return res.status(401).json({ success: false, message: 'Session invalidated' });
     }
 
-    const { accessToken } = issueAuthCookies(res, user);
-    await user.save();
-
+    const accessToken = await startSession(res, user);
     res.json({ success: true, token: accessToken });
   } catch (error) {
     next(error);
@@ -195,8 +191,8 @@ const logout = async (req, res, next) => {
     const token = req.cookies?.[env.refreshTokenCookieName];
     if (token) {
       const decoded = jwt.decode(token);
-      if (decoded?.id) {
-        await User.findByIdAndUpdate(decoded.id, { refreshTokenHash: null });
+      if (isUuid(decoded?.id)) {
+        await db.update('users', decoded.id, { refreshTokenHash: null });
       }
     }
 
@@ -209,8 +205,8 @@ const logout = async (req, res, next) => {
 
 const logoutAll = async (req, res, next) => {
   try {
-    await User.findByIdAndUpdate(req.user._id, {
-      $inc: { tokenVersion: 1 },
+    await db.update('users', req.user._id, {
+      tokenVersion: req.user.tokenVersion + 1,
       refreshTokenHash: null,
     });
 
@@ -230,15 +226,16 @@ const changePassword = async (req, res, next) => {
       return res.status(400).json({ success: false, errors: errors.array() });
     }
 
-    const user = await User.findById(req.user._id).select('+password');
-    if (!(await user.matchPassword(req.body.currentPassword))) {
+    const user = await findUser(req.user._id, '*');
+    if (!(await passwordMatches(req.body.currentPassword, user))) {
       return res.status(400).json({ success: false, message: 'Current password is incorrect' });
     }
 
-    user.password = req.body.newPassword;
     user.tokenVersion += 1;
-    const { accessToken } = issueAuthCookies(res, user);
-    await user.save();
+    const accessToken = await startSession(res, user, {
+      passwordHash: await hashPassword(req.body.newPassword),
+      tokenVersion: user.tokenVersion,
+    });
     res.json({ success: true, token: accessToken });
   } catch (error) {
     next(error);

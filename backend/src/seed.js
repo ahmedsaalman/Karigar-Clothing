@@ -1,19 +1,17 @@
 /**
- * Seed Script — populates the database with:
- *  - 15 products using high-quality Unsplash CDN links
+ * Seed script: fills a new, empty database with
+ *  - 15 sample products with Unsplash photos
  *  - 3 discount codes (LIBAS10, NEWUSER20, PREMIUM15)
+ *  - the first admin account, from ADMIN_EMAIL and ADMIN_PASSWORD
  *
  * Usage:
- *   node src/seed.js          → seed the DB
- *   node src/seed.js --clear  → wipe products & discount codes only
+ *   node src/seed.js          → stops if there are already products or accounts
+ *   node src/seed.js --clear  → deletes products and discount codes only
  */
 
 require('dotenv').config();
-const mongoose = require('mongoose');
-const connectDB = require('./config/db');
-const Product = require('./models/Product');
-const DiscountCode = require('./models/DiscountCode');
-const User = require('./models/User');
+const db = require('./config/db');
+const { createUser } = require('./services/users');
 
 const products = [
   {
@@ -310,49 +308,47 @@ const discountCodes = [
 ];
 
 const seed = async () => {
-  await connectDB();
+  await db.connectDB();
 
-  const clearOnly = process.argv.includes('--clear');
-
-  console.log('\n🌱 Libas Studio seed script');
-  console.log('─────────────────────');
-
-  // Clear existing data
-  await Product.deleteMany();
-  await DiscountCode.deleteMany();
-  await User.deleteMany();
-  console.log('🗑️  Cleared existing products, discount codes, and users');
-
-  if (clearOnly) {
-    console.log('✅ Clear complete. Exiting.\n');
-    await mongoose.connection.close();
-    process.exit(0);
+  if (process.argv.includes('--clear')) {
+    await db.query('delete from products');
+    await db.query('delete from discount_codes');
+    console.log('✅ Deleted all products and discount codes');
+    return;
   }
 
-  // Insert products
-  const inserted = await Product.insertMany(products);
-  console.log(`✅ Seeded ${inserted.length} products`);
+  // The live shop may use this same database, so never write over it
+  const used = await db.one(
+    'select (select count(*) from products) as products, (select count(*) from users) as users'
+  );
+  if (used.products || used.users) {
+    throw new Error(
+      `This database already has ${used.products} products and ${used.users} accounts. Nothing was changed`
+    );
+  }
 
-  // Insert discount codes
-  const codes = await DiscountCode.insertMany(discountCodes);
-  console.log(`✅ Seeded ${codes.length} discount codes`);
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 8) {
+    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (8 characters or more) for the first admin account');
+  }
 
-  // Seed Admin User (requested default credentials)
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@aamadmii';
-  await User.create({
-    name: 'Admin User',
-    email: adminEmail,
-    password: process.env.ADMIN_PASSWORD || 'ahmed96955',
-    role: 'admin',
+  await db.transaction(async (tx) => {
+    // inStock follows from stockCount. The shop shows the newest first, so each
+    // product is a second older than the one before it.
+    for (const [i, { inStock: _inStock, ...product }] of products.entries()) {
+      await tx.insert('products', { ...product, createdAt: new Date(Date.now() - i * 1000) });
+    }
+    for (const code of discountCodes) await tx.insert('discount_codes', code);
   });
-  console.log(`✅ Seeded admin user (${adminEmail})`);
+  await createUser({ name: 'Admin', email: ADMIN_EMAIL, password: ADMIN_PASSWORD, role: 'admin' });
 
-  console.log('\nReady! Start the server with: npm run dev\n');
-  await mongoose.connection.close();
-  process.exit(0);
+  console.log(`✅ Added ${products.length} products and ${discountCodes.length} discount codes`);
+  console.log(`✅ Added the admin account ${ADMIN_EMAIL}`);
 };
 
-seed().catch((err) => {
-  console.error('❌ Seed failed:', err);
-  process.exit(1);
-});
+seed()
+  .catch((error) => {
+    console.error(`❌ ${error.message}`);
+    process.exitCode = 1;
+  })
+  .finally(db.closeDB);

@@ -39,7 +39,7 @@ function send(event) {
 export function track(type, product) {
   const event = { type, path: location.pathname.slice(0, 200) };
   // Built-in sample products have number ids that the database does not know
-  if (/^[0-9a-f]{24}$/.test(product)) event.product = product;
+  if (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(product)) event.product = product;
   const key = JSON.stringify(event);
   if (key === last && type !== 'cart') return;
   last = key;

@@ -15,7 +15,10 @@ const { protect } = require('../middleware/auth.middleware');
 const router = express.Router();
 
 const registerValidation = [
-  body('name').trim().notEmpty().withMessage('Name is required'),
+  body('name')
+    .trim()
+    .notEmpty().withMessage('Name is required')
+    .isLength({ max: 50 }).withMessage('Name cannot exceed 50 characters'),
   body('email').isEmail().withMessage('Enter a valid email').toLowerCase().trim(),
   body('password')
     .isLength({ min: 6 })

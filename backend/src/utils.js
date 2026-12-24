@@ -1,4 +1,10 @@
-const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// For "ilike": finds the text anywhere, with % and _ as ordinary characters
+const contains = (value) => `%${String(value).trim().replace(/[\\%_]/g, '\\$&')}%`;
+
+const isUuid = (value) =>
+  /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
+
+const trimmed = (value) => (typeof value === 'string' ? value.trim() : value);
 
 const slugify = (value) =>
   String(value)
@@ -21,4 +27,4 @@ const getPaging = (query, defaultLimit = 20) => {
   return { page, limit, skip: (page - 1) * limit };
 };
 
-module.exports = { escapeRegex, slugify, pick, httpError, getPaging };
+module.exports = { contains, isUuid, trimmed, slugify, pick, httpError, getPaging };

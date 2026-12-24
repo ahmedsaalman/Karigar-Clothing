@@ -5,7 +5,7 @@ Online shop for Libas Studio, menswear in Pakistan. It used to be called "Aam Ad
 ## Stack
 
 - Frontend: React 19, Vite, React Router, plain CSS. Source in `src/`.
-- Backend: Express and MongoDB in `backend/`, served at `/api` through the Vite proxy (port 5000).
+- Backend: Express and PostgreSQL (Supabase) in `backend/`, served at `/api` through the Vite proxy (port 5000).
 - If the API is down, `src/services/productService.js` falls back to `src/data/products.js`.
 
 ```bash

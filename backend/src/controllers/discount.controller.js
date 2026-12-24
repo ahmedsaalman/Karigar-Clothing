@@ -1,4 +1,4 @@
-const DiscountCode = require('../models/DiscountCode');
+const db = require('../config/db');
 const { validationResult } = require('express-validator');
 const { pick } = require('../utils');
 
@@ -16,7 +16,7 @@ const validateDiscount = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Discount code is required' });
     }
 
-    const discount = await DiscountCode.findOne({ code: code.toUpperCase() });
+    const discount = await db.one('select * from discount_codes where code = $1', [code.toUpperCase()]);
 
     if (!discount) {
       return res.status(404).json({ success: false, message: 'Invalid discount code' });
@@ -53,9 +53,10 @@ const createDiscount = async (req, res, next) => {
       return res.status(400).json({ success: false, errors: errors.array() });
     }
 
-    const discount = await DiscountCode.create(
-      pick(req.body, ['code', 'discountPercent', 'isActive', 'expiresAt', 'usageLimit'])
-    );
+    const discount = await db.insert('discount_codes', {
+      ...pick(req.body, ['discountPercent', 'isActive', 'expiresAt', 'usageLimit']),
+      code: req.body.code.toUpperCase(),
+    });
     res.status(201).json({ success: true, discount });
   } catch (error) {
     next(error);
@@ -65,7 +66,7 @@ const createDiscount = async (req, res, next) => {
 // ── GET /api/discounts  (admin only) ─────────────────────────
 const getAllDiscounts = async (req, res, next) => {
   try {
-    const discounts = await DiscountCode.find().sort({ createdAt: -1 });
+    const discounts = await db.query('select * from discount_codes order by created_at desc');
     res.json({ success: true, count: discounts.length, discounts });
   } catch (error) {
     next(error);

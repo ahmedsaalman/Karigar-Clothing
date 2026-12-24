@@ -1,6 +1,4 @@
-// Runs the real API against a throwaway database. Needs a local MongoDB;
-// set TEST_MONGO_URI to use another server.
-process.env.MONGO_URI = process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017/aamadmii_test';
+// Runs the real API against its own temporary PostgreSQL, never the one in .env
 process.env.JWT_SECRET = 'test-access';
 process.env.JWT_REFRESH_SECRET = 'test-refresh';
 process.env.NODE_ENV = 'test';
@@ -8,10 +6,11 @@ process.env.NODE_ENV = 'test';
 process.env.CLOUDINARY_URL = '';
 
 const fs = require('node:fs');
+const net = require('node:net');
+const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const mongoose = require('mongoose');
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
@@ -28,6 +27,29 @@ let admin;
 let customer;
 let product;
 const uploaded = [];
+
+const freePort = () =>
+  new Promise((resolve) => {
+    const probe = net.createServer().listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+
+const startPostgres = async () => {
+  const { default: EmbeddedPostgres } = await import('embedded-postgres');
+  const port = await freePort();
+  const postgres = new EmbeddedPostgres({
+    databaseDir: fs.mkdtempSync(path.join(os.tmpdir(), 'libas-test-')),
+    user: 'postgres', password: 'test', port, persistent: false,
+    initdbFlags: ['--encoding=UTF8', '--locale=C'],
+    onLog: () => {},
+  });
+  await postgres.initialise();
+  await postgres.start();
+  process.env.DATABASE_URL = `postgresql://postgres:test@127.0.0.1:${port}/postgres`;
+  return postgres;
+};
 
 const call = async (method, url, { token, body, raw } = {}) => {
   const res = await fetch(base + url, {
@@ -55,28 +77,23 @@ const stock = async () =>
   (await call('GET', `/api/admin/products/${product._id}`, { token: admin })).data.product;
 
 test('store API', async (t) => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 3000 });
-  } catch {
-    t.skip('MongoDB is not running');
-    return;
-  }
-  assert.match(mongoose.connection.name, /_test$/, 'refusing to wipe a non-test database');
-  await mongoose.connection.dropDatabase();
-  await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
+  const postgres = await startPostgres();
+  const db = require('../src/config/db');
+  // Twice at once: starting again, or two servers starting together, is safe
+  t.mock.method(console, 'log', () => {});
+  await Promise.all([db.connectDB(), db.connectDB()]);
 
-  const User = require('../src/models/User');
   server = require('../src/app').listen(0);
   base = `http://127.0.0.1:${server.address().port}`;
   t.after(async () => {
     for (const url of uploaded) fs.rmSync(path.join(__dirname, '..', url), { force: true });
-    await mongoose.connection.dropDatabase();
-    await mongoose.disconnect();
     server.close();
     server.closeAllConnections();
+    await db.closeDB();
+    await postgres.stop();
   });
 
-  await User.create({ name: 'Admin', email: 'admin@shop', password: 'secret123', role: 'admin' });
+  await require('../src/services/users').createUser({ name: 'Admin', email: 'admin@shop', password: 'secret123', role: 'admin' });
 
   await t.test('signs in the admin and registers a customer', async () => {
     const login = await call('POST', '/api/auth/login', { body: { email: 'admin@shop', password: 'secret123' } });
@@ -226,6 +243,10 @@ test('store API', async (t) => {
     const me = customers.find((c) => c.role === 'admin');
     assert.equal(sara.orderCount, 5);
     assert.equal(sara.password, undefined);
+    const detail = (await call('GET', `/api/admin/customers/${sara._id}`, { token: admin })).data;
+    assert.equal(detail.orders.length, 5);
+    assert.equal(detail.orders[0].items[0].name, 'Test Kurta');
+    assert.ok(!JSON.stringify(detail).toLowerCase().includes('hash'), 'password and session hashes stay private');
     assert.equal((await call('PATCH', `/api/admin/customers/${me._id}`, { token: admin, body: { isBlocked: true } })).status, 400);
     assert.equal((await call('PATCH', `/api/admin/customers/${sara._id}`, { token: admin, body: { isBlocked: true } })).status, 200);
     assert.equal((await call('GET', '/api/orders', { token: customer })).status, 401);
@@ -240,5 +261,23 @@ test('store API', async (t) => {
     assert.equal(ok.status, 200);
     assert.equal((await call('GET', '/api/auth/me', { token: admin })).status, 401);
     assert.equal((await call('GET', '/api/auth/me', { token: ok.data.token })).status, 200);
+  });
+
+  await t.test('keeps the tables out of Supabase\'s public web API', async () => {
+    // Supabase gives this role access to every table in the public schema
+    await db.query('create role anon');
+    await db.query('grant all on all tables in schema public to anon');
+    const tables = await db.query("select tablename from pg_tables where schemaname = 'public'");
+    assert.equal(tables.length, 9);
+    await db.transaction(async (tx) => {
+      await tx.query('set local role anon');
+      for (const { tablename } of tables) {
+        assert.equal((await tx.one(`select count(*) from ${tablename}`)).count, 0, tablename);
+      }
+    });
+    await assert.rejects(db.transaction(async (tx) => {
+      await tx.query('set local role anon');
+      await tx.query("insert into categories (name, slug) values ('x', 'x')");
+    }), /row-level security/);
   });
 });
