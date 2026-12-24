@@ -18,7 +18,7 @@ function Welcome() {
           src={heroUrl}
           alt="Aam Admii Collection Hero"
           className="hero__img"
-          fetchpriority="high"
+          fetchPriority="high"
         />
         <div className="hero__overlay" />
 

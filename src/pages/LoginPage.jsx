@@ -1,4 +1,4 @@
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import useForm from '../hooks/useForm';
 import FormField from '../components/FormField';
@@ -28,7 +28,7 @@ const INITIAL_VALUES = {
 function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
 
   const from = location.state?.from?.pathname || '/';
 
@@ -52,6 +52,8 @@ function LoginPage() {
       console.error('Login failed', error);
     }
   };
+
+  if (isAuthenticated) return <Navigate to={from} replace />;
 
   return (
     <>
@@ -102,7 +104,7 @@ function LoginPage() {
           <div className="login-footer">
             <p>
               Don't have an account?{' '}
-              <Link to="/signup" className="login-link">
+              <Link to="/signup" state={location.state} className="login-link">
                 Sign Up
               </Link>
             </p>

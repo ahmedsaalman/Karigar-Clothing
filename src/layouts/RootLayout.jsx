@@ -1,17 +1,23 @@
 // src/layouts/RootLayout.jsx
 
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import BackToTop from '../components/BackToTop';
 import { useCart } from '../context/CartContext';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import ErrorBoundary from '../components/ErrorBoundary';
 import LoadingSpinner from '../components/LoadingSpinner';
 
 function RootLayout() {
   const location = useLocation();
+  const navigationType = useNavigationType();
   const { cartCount } = useCart();
+
+  // New pages start at the top; Back/Forward keeps the browser's own position
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname, navigationType]);
 
   return (
     <div style={styles.wrapper}>
@@ -36,7 +42,7 @@ const styles = {
     minHeight: '100vh',
     display: 'flex',
     flexDirection: 'column',
-    backgroundColor: '#0a0a0a',
+    backgroundColor: 'var(--color-bg)',
   },
   main: {
     flex: 1,

@@ -12,7 +12,7 @@ import { getAssetUrl } from '../services/apiClient';
 
 function ProductCard({ product, animDelay = 0 }) {
   const { addToCart } = useCart();
-  const { showSuccess } = useToast();
+  const { showSuccess, showError } = useToast();
   const { toggleWishlist, isWishlisted } = useWishlistContext();
   const navigate = useNavigate();
 
@@ -25,7 +25,7 @@ function ProductCard({ product, animDelay = 0 }) {
 
   const [selectedSize, setSelectedSize] = useState(null);
   const [addedToCart, setAddedToCart] = useState(false);
-  const [addedConfirm, setAddedConfirm] = useState(false);
+  const [addedConfirm, setAddedConfirm] = useState(null); // size that was added
   const [sizeError, setSizeError] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -49,13 +49,16 @@ function ProductCard({ product, animDelay = 0 }) {
       setSizeError(true);
       return;
     }
-    addToCart(product, selectedSize);
+    if (addToCart(product, selectedSize) === 0) {
+      showError(`No more ${name} available — your cart has all we have`);
+      return;
+    }
     showSuccess(`${name} (${selectedSize}) added to cart!`);
     setAddedToCart(true);
-    setAddedConfirm(true);
+    setAddedConfirm(selectedSize);
     setSizeError(false);
     setTimeout(() => setAddedToCart(false), 1500);
-    setTimeout(() => setAddedConfirm(false), 2500);
+    setTimeout(() => setAddedConfirm(null), 2500);
   }
 
   function renderStars(r) {
@@ -94,7 +97,6 @@ function ProductCard({ product, animDelay = 0 }) {
             src={getAssetUrl(image)}
             alt={name}
             className="pc__img"
-            onError={e => { e.target.src = 'https://placehold.co/400x500/f8f9fa/111111?text=Aam+Admii'; }}
           />
 
           {/* Overlays */}
@@ -209,7 +211,7 @@ function ProductCard({ product, animDelay = 0 }) {
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
-              {selectedSize} · Added to your cart
+              {addedConfirm} · Added to your cart
             </div>
           )}
 
@@ -314,6 +316,11 @@ const productCardCSS = `
     opacity: 1;
     transform: scale(1);
   }
+  /* Touch screens have no hover, so the heart must always show */
+  @media (hover: none) {
+    .pc__wish-btn { opacity: 1; transform: scale(1); }
+  }
+  .pc__wish-btn:focus-visible { opacity: 1; transform: scale(1); }
   .pc__wish-btn--active {
     opacity: 1 !important;
     transform: scale(1) !important;

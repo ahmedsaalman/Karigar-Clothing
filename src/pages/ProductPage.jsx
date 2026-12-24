@@ -1,6 +1,7 @@
 // src/pages/ProductPage.jsx — ProductsPage
 
-import { useState, useEffect, useCallback, useMemo, useTransition } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
@@ -10,30 +11,52 @@ import useDebounce from '../hooks/useDebounce';
 import { getProducts, searchProducts } from '../services/productService';
 
 function ProductsPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterQuery, setFilterQuery] = useState('');
+  // Links such as /products?category=formal or ?search=polo set the filters
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlSearch = searchParams.get('search') || '';
+  const filterCategory = searchParams.get('category') || 'all';
+
+  const [searchQuery, setSearchQuery] = useState(urlSearch);
   const [sortBy, setSortBy] = useState('default');
-  const [filterCategory, setFilterCategory] = useState('all');
   const [searchResults, setSearchResults] = useState(null);
   const [isSearching, setIsSearching] = useState(false);
-  const [isPending, startTransition] = useTransition();
 
   const [showControls, setShowControls] = useState(false);
   const { data: allProducts, isLoading, error, refetch } = useFetch(getProducts);
 
-  const debouncedFilterQuery = useDebounce(filterQuery, 400);
+  const debouncedFilterQuery = useDebounce(searchQuery, 400);
+
+  // Following a link to this page while already on it applies that link's
+  // search. Our own URL updates below are marked, and keep what was typed.
+  const [syncedKey, setSyncedKey] = useState(location.key);
+  if (location.key !== syncedKey) {
+    setSyncedKey(location.key);
+    if (!location.state?.keepSearch) setSearchQuery(urlSearch);
+  }
+
+  function updateParam(name, value) {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (value) next.set(name, value);
+      else next.delete(name);
+      return next;
+    }, { replace: true, state: { keepSearch: true } });
+  }
 
   useEffect(() => {
-    if (!debouncedFilterQuery.trim()) { setSearchResults(null); return; }
+    if (!debouncedFilterQuery.trim()) { setSearchResults(null); setIsSearching(false); return; }
+    let isStale = false; // a newer query has replaced this one
     async function runSearch() {
       try {
         setIsSearching(true);
         const results = await searchProducts(debouncedFilterQuery);
-        setSearchResults(results);
-      } catch { setSearchResults([]); }
-      finally { setIsSearching(false); }
+        if (!isStale) setSearchResults(results);
+      } catch { if (!isStale) setSearchResults([]); }
+      finally { if (!isStale) setIsSearching(false); }
     }
     runSearch();
+    return () => { isStale = true; };
   }, [debouncedFilterQuery]);
 
   const baseProducts = searchResults !== null ? searchResults : allProducts || [];
@@ -55,10 +78,17 @@ function ProductsPage() {
     return result;
   }, [baseProducts, filterCategory, sortBy]);
 
-  const handleClearSearch = useCallback(() => {
+  function handleClearSearch() {
     setSearchQuery('');
-    startTransition(() => { setFilterQuery(''); setSearchResults(null); });
-  }, []);
+    setSearchResults(null);
+    updateParam('search', '');
+  }
+
+  function handleShowAll() {
+    setSearchQuery('');
+    setSearchResults(null);
+    setSearchParams({}, { replace: true });
+  }
 
   return (
     <>
@@ -106,10 +136,7 @@ function ProductsPage() {
                   type="text"
                   placeholder="Search shirts..."
                   value={searchQuery}
-                  onChange={e => {
-                    setSearchQuery(e.target.value);
-                    startTransition(() => setFilterQuery(e.target.value));
-                  }}
+                  onChange={e => setSearchQuery(e.target.value)}
                   className="pp-search__input"
                   aria-label="Search products"
                 />
@@ -125,7 +152,7 @@ function ProductsPage() {
                   {categories.map(cat => (
                     <button
                       key={cat}
-                      onClick={() => setFilterCategory(cat)}
+                      onClick={() => updateParam('category', cat === 'all' ? '' : cat)}
                       className={`pp-pill ${filterCategory === cat ? 'pp-pill--active' : ''}`}
                     >
                       {cat === 'all' ? 'All' : cat}
@@ -183,14 +210,14 @@ function ProductsPage() {
                 <p className="pp-no-results__text">
                   No products found{searchQuery ? ` for "${searchQuery}"` : ''}.
                 </p>
-                <button onClick={handleClearSearch} className="pp-show-all-btn">
+                <button onClick={handleShowAll} className="pp-show-all-btn">
                   Show All Products
                 </button>
               </div>
             ) : (
               <div
                 className="pp-grid"
-                style={{ opacity: isPending ? 0.5 : 1, transition: 'opacity 0.2s' }}
+                style={{ opacity: isSearching ? 0.5 : 1, transition: 'opacity 0.2s' }}
               >
                 {processedProducts.map((product, i) => (
                   <ProductCard key={product.id} product={product} animDelay={i * 50} />

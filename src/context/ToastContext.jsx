@@ -4,13 +4,15 @@ import { createContext, useContext, useState } from 'react';
 
 const ToastContext = createContext(null);
 
+let nextToastId = 0;
+
 function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
   // Add a new toast notification
   function showToast(message, type = 'success') {
-    // Create unique ID using current time
-    const id = Date.now();
+    // A counter, because two toasts can be created in the same millisecond
+    const id = nextToastId++;
 
     const newToast = {
       id,

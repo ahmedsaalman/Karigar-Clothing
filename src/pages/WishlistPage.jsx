@@ -5,6 +5,7 @@ import { useWishlistContext } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { getAssetUrl } from '../services/apiClient';
+import { showFallbackImage } from '../utils/imageFallback';
 import { useState } from 'react';
 
 function WishlistPage() {
@@ -15,7 +16,7 @@ function WishlistPage() {
   } = useWishlistContext();
 
   const { addToCart } = useCart();
-  const { showSuccess } = useToast();
+  const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
 
   const [selectedSizes, setSelectedSizes] = useState({});
@@ -33,7 +34,10 @@ function WishlistPage() {
       setSizeErrors(prev => ({ ...prev, [product.id]: true }));
       return;
     }
-    addToCart(product, size);
+    if (addToCart(product, size) === 0) {
+      showError(`No more ${product.name} available`);
+      return;
+    }
     removeFromWishlist(product.id);
     showSuccess(`${product.name} moved to cart!`);
   }
@@ -98,10 +102,7 @@ function WishlistPage() {
                 src={getAssetUrl(product.image)}
                 alt={product.name}
                 style={styles.image}
-                onError={e => {
-                  e.target.src =
-                    'https://placehold.co/300x360/ffffff/ff5400?text=Aam+Admii';
-                }}
+                onError={showFallbackImage}
               />
               <button
                 onClick={() => handleRemove(product)}
@@ -163,9 +164,10 @@ function WishlistPage() {
               <div style={styles.cardActions}>
                 <button
                   onClick={() => handleMoveToCart(product)}
-                  style={styles.cartBtn}
+                  disabled={!product.inStock}
+                  style={{ ...styles.cartBtn, ...(!product.inStock && styles.cartBtnDisabled) }}
                 >
-                  Move to Cart
+                  {product.inStock ? 'Move to Cart' : 'Out of Stock'}
                 </button>
                 <button
                   onClick={() => navigate(`/products/${product.id}`)}
@@ -346,6 +348,11 @@ const styles = {
     cursor: 'pointer',
     borderRadius: '4px',
     textTransform: 'uppercase',
+  },
+  cartBtnDisabled: {
+    backgroundColor: 'var(--color-bg-muted)',
+    color: 'var(--color-text-muted)',
+    cursor: 'not-allowed',
   },
   viewBtn: {
     flex: 1,

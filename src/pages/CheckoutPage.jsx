@@ -1,10 +1,11 @@
 // src/pages/CheckoutPage.jsx
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import useForm from '../hooks/useForm';
+import { showFallbackImage } from '../utils/imageFallback';
 import FormField from '../components/FormField';
 import withAuthGuard from '../components/withAuthGuard';
 import { postRequest, getAssetUrl } from '../services/apiClient';
@@ -98,12 +99,18 @@ function CheckoutPage() {
     subtotal,
     shipping,
     discountCode,
-    discountPercent,
+    discountAmount,
   } = useCart();
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState(null);
+
+  const isMounted = useRef(false);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => { isMounted.current = false; };
+  }, []);
 
   const {
     values,
@@ -128,11 +135,12 @@ function CheckoutPage() {
       // Logic for actual order placement is skipped as per request
       showSuccess('order placing yet to be implemented thankyou for ordering');
       
-      // Optionally clear cart and redirect to home after a delay
-      setTimeout(() => {
-        clearCart();
-        navigate('/');
-      }, 3000);
+      // Clear cart and redirect to home after a delay. Awaited so the form
+      // stays "submitting" and the order can't be placed twice meanwhile.
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      clearCart();
+      // Don't pull them back if they already went to another page
+      if (isMounted.current) navigate('/');
     } catch (error) {
       showError(error.message || 'Could not place order');
     }
@@ -243,11 +251,11 @@ function CheckoutPage() {
             <h2 className="checkout-summary__title">Order Summary</h2>
             <div className="checkout-summary__items">
               {cartItems.map(item => (
-                <div key={`${item.id}-${item.size}`} className="checkout-summary-item">
-                  <img src={getAssetUrl(item.image)} alt={item.name} className="checkout-summary-item__img" onError={e => { e.target.src = 'https://via.placeholder.com/48x56'; }} />
+                <div key={item.key} className="checkout-summary-item">
+                  <img src={getAssetUrl(item.image)} alt={item.name} className="checkout-summary-item__img" onError={showFallbackImage} />
                   <div className="checkout-summary-item__info">
                     <p className="checkout-summary-item__name">{item.name}</p>
-                    <p className="checkout-summary-item__meta">{item.size} × {item.quantity}</p>
+                    <p className="checkout-summary-item__meta">{item.size}{item.color && ` · ${item.color}`} × {item.quantity}</p>
                   </div>
                   <p className="checkout-summary-item__price">{formatPrice(item.price * item.quantity)}</p>
                 </div>
@@ -256,6 +264,9 @@ function CheckoutPage() {
 
             <div className="checkout-summary__totals">
               <div className="checkout-row-val"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
+              {discountCode && (
+                <div className="checkout-row-val"><span>Discount ({discountCode})</span><span className="checkout-success-text">−{formatPrice(discountAmount)}</span></div>
+              )}
               <div className="checkout-row-val"><span>Shipping</span><span className="checkout-success-text">{shipping === 0 ? 'FREE' : formatPrice(shipping)}</span></div>
               <div className="checkout-divider" />
               <div className="checkout-row-val checkout-row-val--total"><span>Total</span><span>{formatPrice(grandTotal)}</span></div>

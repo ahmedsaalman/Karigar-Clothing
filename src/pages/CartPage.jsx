@@ -5,6 +5,8 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
+import { showFallbackImage } from '../utils/imageFallback';
 import { postRequest, getAssetUrl } from '../services/apiClient';
 import cartHero from '../../photos/shirt_pics/sample6.jpg';
 
@@ -24,7 +26,10 @@ function CartPage() {
     clearCart,
     applyDiscount,
     removeDiscount,
+    canAddMore,
   } = useCart();
+
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
@@ -45,7 +50,7 @@ function CartPage() {
   }
 
   function handleRemove(item) {
-    removeFromCart(item.id, item.size);
+    removeFromCart(item.key);
     showSuccess(`${item.name} removed`);
   }
 
@@ -65,6 +70,10 @@ function CartPage() {
 
   async function handleApplyDiscount() {
     if (!discountInput.trim()) return;
+    if (!isAuthenticated && !authLoading) {
+      showError('Please log in to use a promo code');
+      return;
+    }
 
     setDiscountLoading(true);
     try {
@@ -132,25 +141,25 @@ function CartPage() {
           {/* Left: Items */}
           <div className="cart-items">
             {cartItems.map(item => (
-              <div key={`${item.id}-${item.size}`} className="cart-item">
+              <div key={item.key} className="cart-item">
                 <img
                   src={getAssetUrl(item.image)}
                   alt={item.name}
                   className="cart-item__img"
-                  onError={(e) => { e.target.src = 'https://placehold.co/90x110/141414/ffffff?text=Err'; }}
+                  onError={showFallbackImage}
                 />
                 <div className="cart-item__info">
                   <h3 className="cart-item__name" onClick={() => navigate(`/products/${item.id}`)}>
                     {item.name}
                   </h3>
-                  <p className="cart-item__meta">Size: <strong>{item.size}</strong></p>
+                  <p className="cart-item__meta">Size: <strong>{item.size}</strong>{item.color && <> · Color: <strong>{item.color}</strong></>}</p>
                   <p className="cart-item__price">{formatPrice(item.price)}</p>
                   <div className="cart-qty">
-                    <button className="cart-qty__btn" onClick={() => updateQuantity(item.id, item.size, item.quantity - 1)}>
+                    <button className="cart-qty__btn" onClick={() => updateQuantity(item.key, item.quantity - 1)}>
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     </button>
                     <span className="cart-qty__val">{item.quantity}</span>
-                    <button className="cart-qty__btn" onClick={() => updateQuantity(item.id, item.size, item.quantity + 1)}>
+                    <button className="cart-qty__btn" disabled={!canAddMore(item)} onClick={() => updateQuantity(item.key, item.quantity + 1)}>
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     </button>
                   </div>
@@ -250,7 +259,8 @@ const cartCSS = `
 
   .cart-qty { display: flex; align-items: center; width: fit-content; background: var(--color-bg-muted); border: 1px solid var(--color-border); border-radius: 4px; margin-top: 10px; }
   .cart-qty__btn { width: 32px; height: 32px; border: none; background: transparent; color: var(--color-text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
-  .cart-qty__btn:hover { background: rgba(0,0,0,0.05); color: var(--color-text-primary); }
+  .cart-qty__btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .cart-qty__btn:hover:not(:disabled) { background: rgba(0,0,0,0.05); color: var(--color-text-primary); }
   .cart-qty__val { width: 40px; text-align: center; font-size: 0.9rem; font-weight: 800; color: var(--color-text-primary); }
 
   .cart-item__right { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }

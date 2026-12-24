@@ -1,11 +1,13 @@
 // src/components/LazyImage.jsx
 
 import { useState, useEffect, useRef } from 'react';
+import { FALLBACK_IMAGE } from '../utils/imageFallback';
 
 function LazyImage({ src, alt, className, style, containerStyle, ...props }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isInView, setIsInView] = useState(false);
-  const [hasError, setHasError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const hasError = failedSrc === src;
   const wrapRef = useRef(null);
 
   useEffect(() => {
@@ -37,12 +39,12 @@ function LazyImage({ src, alt, className, style, containerStyle, ...props }) {
 
         {isInView && (
           <img
-            src={hasError ? 'https://placehold.co/400x500/ffffff/ff5400?text=Image+Unavailable' : src}
+            src={hasError ? FALLBACK_IMAGE : src}
             alt={alt}
             className={className}
             onLoad={() => setIsLoaded(true)}
             onError={() => {
-              setHasError(true);
+              setFailedSrc(src);
               setIsLoaded(true); // Stop the shimmer
             }}
             decoding="async"

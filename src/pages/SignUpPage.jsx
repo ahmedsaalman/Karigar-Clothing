@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import useForm from '../hooks/useForm';
 import FormField from '../components/FormField';
@@ -36,7 +36,7 @@ const INITIAL_VALUES = {
 function SignUpPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { register } = useAuth();
+  const { register, isAuthenticated } = useAuth();
 
   const from = location.state?.from?.pathname || '/';
 
@@ -61,6 +61,8 @@ function SignUpPage() {
       console.error('Registration failed', error);
     }
   };
+
+  if (isAuthenticated) return <Navigate to={from} replace />;
 
   return (
     <>
@@ -104,7 +106,7 @@ function SignUpPage() {
           <div className="signup-footer">
             <p>
               Already have an account?{' '}
-              <Link to="/login" className="signup-link">
+              <Link to="/login" state={location.state} className="signup-link">
                 Log In
               </Link>
             </p>

@@ -116,6 +116,7 @@ const styles = {
   },
   message: {
     flex: 1,
+    color: 'inherit', // the global <p> colour is too dark to read here
     fontSize: '0.85rem',
     lineHeight: '1.4',
   },

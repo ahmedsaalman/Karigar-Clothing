@@ -46,7 +46,9 @@ async function getProductById(id) {
   try {
     const data = await getRequest(`/products/${id}`);
     return mapProduct(data.product);
-  } catch {
+  } catch (error) {
+    // The backend answered: this product really doesn't exist
+    if (error.status === 404) throw error;
     // Fall back to local data
     const product = localProducts.find(
       p => String(p.id) === String(id) || p.slug === id

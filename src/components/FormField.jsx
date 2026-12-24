@@ -68,7 +68,7 @@ function FormField({
                 onBlur={onBlur}
                 disabled={disabled}
               />
-              <span className="form-checkbox-label">{placeholder}</span>
+              <label className="form-checkbox-label" htmlFor={name}>{placeholder}</label>
             </div>
           ) : (
             <input
@@ -118,7 +118,7 @@ const formCSS = `
 
   .form-checkbox-wrap { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 4px 0; }
   .form-checkbox { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--color-border); background: transparent; cursor: pointer; accent-color: var(--color-gold); }
-  .form-checkbox-label { font-size: 0.9rem; color: var(--color-text-secondary); }
+  .form-checkbox-label { cursor: pointer; font-size: 0.9rem; color: var(--color-text-secondary); }
 
   .form-hint { font-size: 0.75rem; color: var(--color-text-muted); font-style: italic; }
   .form-error-msg { font-size: 0.75rem; color: var(--color-error); font-weight: 700; margin-top: 2px; }

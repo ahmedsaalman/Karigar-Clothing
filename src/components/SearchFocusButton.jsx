@@ -2,8 +2,11 @@
 // Completely rewritten — now a real search modal trigger
 
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { searchProducts } from '../services/productService';
+import { getAssetUrl } from '../services/apiClient';
+import { showFallbackImage } from '../utils/imageFallback';
 
 function SearchFocusButton() {
 
@@ -49,23 +52,31 @@ function SearchFocusButton() {
   useEffect(() => {
     if (!query.trim()) {
       setResults([]);
+      setIsSearching(false);
       return;
     }
 
+    // Set before the delay, so "No results" doesn't flash while typing
+    setIsSearching(true);
+    let isStale = false; // a newer query has replaced this one
+
     const timer = setTimeout(async () => {
       try {
-        setIsSearching(true);
         const data = await searchProducts(query);
+        if (isStale) return;
         // Only show first 5 results in the modal
         setResults(data.slice(0, 5));
       } catch {
-        setResults([]);
+        if (!isStale) setResults([]);
       } finally {
-        setIsSearching(false);
+        if (!isStale) setIsSearching(false);
       }
     }, 400);
 
-    return () => clearTimeout(timer);
+    return () => {
+      isStale = true;
+      clearTimeout(timer);
+    };
   }, [query]);
 
 
@@ -86,8 +97,9 @@ function SearchFocusButton() {
   }
 
   function handleViewAll() {
+    const search = encodeURIComponent(query.trim());
     handleClose();
-    navigate(`/products`);
+    navigate(`/products?search=${search}`);
   }
 
   // Format price simply
@@ -108,8 +120,10 @@ function SearchFocusButton() {
         </svg>
       </button>
 
-      {/* Modal Overlay — only renders when isOpen is true */}
-      {isOpen && (
+      {/* Modal Overlay — only renders when isOpen is true.
+          In a portal, because the header's backdrop-filter would otherwise
+          trap these fixed elements inside the header. */}
+      {isOpen && createPortal(
         <>
           {/* Dark backdrop behind the modal */}
           <div
@@ -219,12 +233,10 @@ function SearchFocusButton() {
                     >
                       {/* Product image thumbnail */}
                       <img
-                        src={product.image}
+                        src={getAssetUrl(product.image)}
                         alt={product.name}
                         style={styles.resultImage}
-                        onError={e => {
-                          e.target.src = 'https://via.placeholder.com/50x60';
-                        }}
+                        onError={showFallbackImage}
                       />
 
                       {/* Product info */}
@@ -260,7 +272,8 @@ function SearchFocusButton() {
             </div>
 
           </div>
-        </>
+        </>,
+        document.body
       )}
     </>
   );
@@ -322,7 +335,7 @@ const styles = {
     position: 'fixed',
     inset: 0,
     backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    zIndex: 200,
+    zIndex: 1100, // above the sticky header (1000)
     backdropFilter: 'blur(8px)',
   },
   modal: {
@@ -336,7 +349,7 @@ const styles = {
     borderRadius: '12px',
     border: '1px solid var(--color-border)',
     boxShadow: '0 32px 64px rgba(0,0,0,0.08)',
-    zIndex: 201,
+    zIndex: 1101,
     overflow: 'hidden',
     animation: 'modalSlideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
   },

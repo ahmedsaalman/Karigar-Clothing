@@ -21,6 +21,10 @@ export function setAccessToken(token) {
   }
 }
 
+export function hasAccessToken() {
+  return Boolean(accessToken);
+}
+
 export function registerUnauthorizedHandler(handler) {
   onUnauthorized = handler;
 }
@@ -41,7 +45,8 @@ async function request(path, options = {}, retryOn401 = true) {
     credentials: 'include',
   });
 
-  if (response.status === 401 && retryOn401 && path !== '/auth/refresh-token') {
+  // A 401 from login means wrong credentials, not an expired session
+  if (response.status === 401 && retryOn401 && path !== '/auth/login') {
     const refreshed = await refreshAccessToken();
     if (refreshed) {
       return request(path, options, false);
@@ -61,18 +66,38 @@ async function request(path, options = {}, retryOn401 = true) {
     if (!msg && payload?.errors && Array.isArray(payload.errors) && payload.errors.length > 0) {
       msg = payload.errors[0].msg;
     }
-    throw new Error(msg || 'Request failed');
+    const error = new Error(msg || 'Request failed');
+    // Only set when the API itself answered, so callers can tell a real
+    // "not found" from the backend being unreachable
+    if (payload) error.status = response.status;
+    throw error;
   }
 
   return payload;
 }
 
-export async function refreshAccessToken() {
+// The server rotates the refresh token on every use and ends the session if an
+// old one is replayed, so refreshes must never overlap: share one in-flight
+// request within this tab, and take a lock so other tabs wait their turn.
+let pendingRefresh = null;
+
+export function refreshAccessToken() {
+  if (!pendingRefresh) {
+    const run = navigator.locks
+      ? navigator.locks.request('aamadmii_refresh', requestNewToken)
+      : requestNewToken();
+    pendingRefresh = run.finally(() => { pendingRefresh = null; });
+  }
+  return pendingRefresh;
+}
+
+async function requestNewToken() {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/refresh-token`, {
       method: 'POST',
       credentials: 'include',
     });
+    if (response.status === 401) setAccessToken(null);
     if (!response.ok) return false;
     const payload = await response.json();
     setAccessToken(payload.token);

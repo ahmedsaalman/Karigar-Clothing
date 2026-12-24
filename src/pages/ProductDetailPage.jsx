@@ -11,12 +11,13 @@ import { getProductById } from '../services/productService';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { getAssetUrl } from '../services/apiClient';
+import { showFallbackImage } from '../utils/imageFallback';
 import ImageZoomPortal from '../components/ImageZoomPortal';
 
 function ProductDetailPage() {
   const { productId } = useParams();
   const { addToCart } = useCart();
-  const { showSuccess } = useToast();
+  const { showSuccess, showError } = useToast();
   const navigate = useNavigate();
 
   const [product, setProduct] = useState(null);
@@ -26,7 +27,7 @@ function ProductDetailPage() {
   const [selectedColor, setSelectedColor] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [addedToCart, setAddedToCart] = useState(false);
-  const [addedConfirm, setAddedConfirm] = useState(false);
+  const [addedConfirm, setAddedConfirm] = useState(null); // { size, quantity } that was added
   const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
@@ -38,6 +39,9 @@ function ProductDetailPage() {
         setError(null);
         setSelectedSize(null);
         setSelectedImage(0);
+        setSelectedColor(0);
+        setQuantity(1);
+        setAddedConfirm(null);
 
         const data = await getProductById(productId);
         setProduct(data);
@@ -56,22 +60,29 @@ function ProductDetailPage() {
       setSizeError(true);
       return;
     }
-    for (let i = 0; i < quantity; i++) {
-      addToCart(product, selectedSize);
+    const added = addToCart(product, selectedSize, {
+      quantity,
+      color: product.colorNames?.[selectedColor],
+    });
+    if (added === 0) {
+      showError(`No more ${product.name} available — your cart has all we have`);
+      return;
     }
-    showSuccess(`${quantity} × ${product.name} (${selectedSize}) added to cart!`);
+    showSuccess(`${added} × ${product.name} (${selectedSize}) added to cart!`);
+    if (added < quantity) showError(`Only ${added} more could be added`);
     setAddedToCart(true);
-    setAddedConfirm(true);
+    setAddedConfirm({ size: selectedSize, quantity: added });
     setSizeError(false);
     setTimeout(() => setAddedToCart(false), 1500);
-    setTimeout(() => setAddedConfirm(false), 3000);
+    setTimeout(() => setAddedConfirm(null), 3000);
   }
 
   if (isLoading) return <LoadingSpinner message="Refining product details..." />;
   if (error) return <ErrorMessage message={error} onRetry={() => navigate(`/products/${productId}`)} />;
   if (!product) return <ErrorMessage message="Product not found" />;
 
-  const images = product.images || [product.image];
+  const images = product.images?.length ? product.images : [product.image];
+  const maxQuantity = Math.max(1, Math.min(10, product.stockCount ?? 10));
 
   return (
     <>
@@ -93,7 +104,6 @@ function ProductDetailPage() {
                 src={getAssetUrl(images[selectedImage])}
                 alt={product.name}
                 className="pdp-gallery__img"
-                onError={e => { e.target.src = 'https://placehold.co/400x500/ffffff/ff5400?text=Aam+Admii'; }}
               />
               {product.badge && (
                 <div className="pdp-gallery__badge">
@@ -113,7 +123,7 @@ function ProductDetailPage() {
                   className={`pdp-gallery__thumb ${selectedImage === i ? 'pdp-gallery__thumb--active' : ''}`}
                   onClick={() => setSelectedImage(i)}
                 >
-                  <img src={getAssetUrl(img)} alt="" onError={e => { e.target.src = 'https://placehold.co/100x100/ffffff/ff5400?text=Err'; }} />
+                  <img src={getAssetUrl(img)} alt="" onError={showFallbackImage} />
                 </button>
               ))}
             </div>
@@ -197,7 +207,7 @@ function ProductDetailPage() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
                 <span className="pdp-qty__val">{quantity}</span>
-                <button className="pdp-qty__btn" onClick={() => setQuantity(q => Math.min(10, q + 1))}>
+                <button className="pdp-qty__btn" onClick={() => setQuantity(q => Math.min(maxQuantity, q + 1))}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
               </div>
@@ -236,7 +246,7 @@ function ProductDetailPage() {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                {quantity > 1 ? `${quantity}× ` : ''}{product.name} ({selectedSize}) added to your cart
+                {addedConfirm.quantity > 1 ? `${addedConfirm.quantity}× ` : ''}{product.name} ({addedConfirm.size}) added to your cart
               </div>
             )}
 
@@ -250,7 +260,7 @@ function ProductDetailPage() {
 
       {isZoomOpen && (
         <ImageZoomPortal
-          images={images}
+          images={images.map(getAssetUrl)}
           initialIndex={selectedImage}
           onClose={() => setIsZoomOpen(false)}
         />
