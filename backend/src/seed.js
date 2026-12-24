@@ -1,7 +1,7 @@
 /**
  * Seed Script — populates the database with:
  *  - 15 products using high-quality Unsplash CDN links
- *  - 3 discount codes (AAMADMII10, NEWUSER20, PREMIUM15)
+ *  - 3 discount codes (LIBAS10, NEWUSER20, PREMIUM15)
  *
  * Usage:
  *   node src/seed.js          → seed the DB
@@ -304,7 +304,7 @@ const products = [
 ];
 
 const discountCodes = [
-  { code: 'AAMADMII10', discountPercent: 10, isActive: true },
+  { code: 'LIBAS10', discountPercent: 10, isActive: true },
   { code: 'NEWUSER20', discountPercent: 20, isActive: true },
   { code: 'PREMIUM15', discountPercent: 15, isActive: true },
 ];
