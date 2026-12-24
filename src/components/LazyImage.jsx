@@ -3,9 +3,11 @@
 import { useState, useEffect, useRef } from 'react';
 import Logo from './Logo';
 
-function LazyImage({ src, alt, className, style, containerStyle, ...props }) {
+// eager: for the main photo of a page. It is often downloaded already, so it shows without
+// waiting to be scrolled to and without fading in.
+function LazyImage({ src, alt, className, style, containerStyle, eager = false, ...props }) {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [isInView, setIsInView] = useState(false);
+  const [isInView, setIsInView] = useState(eager);
   const [hasError, setHasError] = useState(false);
   const wrapRef = useRef(null);
 
@@ -43,11 +45,11 @@ function LazyImage({ src, alt, className, style, containerStyle, ...props }) {
             src={src}
             alt={alt}
             className={className}
-            decoding="async"
+            decoding={eager ? 'sync' : 'async'}
             {...props}
             onLoad={() => setIsLoaded(true)}
             onError={() => setHasError(true)}
-            style={{ ...style, opacity: isLoaded ? undefined : 0 }}
+            style={{ ...style, opacity: isLoaded || eager ? undefined : 0 }}
           />
         )}
       </div>

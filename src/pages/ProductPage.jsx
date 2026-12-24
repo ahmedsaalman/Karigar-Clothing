@@ -10,7 +10,7 @@ import Logo from '../components/Logo';
 import Icon from '../components/Icon';
 import useFetch from '../hooks/useFetch';
 import useDebounce from '../hooks/useDebounce';
-import { getProducts, searchProducts } from '../services/productService';
+import { getProducts, searchProducts, getSeenProducts } from '../services/productService';
 
 function ProductsPage() {
   // Category and search live in the URL, so links like /products?category=jackets work
@@ -26,7 +26,7 @@ function ProductsPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  const { data: allProducts, isLoading, error, refetch } = useFetch(getProducts);
+  const { data: allProducts, isLoading, error, refetch } = useFetch(getProducts, [], getSeenProducts());
   const loader = useCatalogueLoader(isLoading);
 
   // Any link to this page applies its own search, even when the URL is the same.

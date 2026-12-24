@@ -9,7 +9,7 @@ import Badge from '../components/Badge';
 import PriceDisplay, { formatPrice } from '../components/PriceDisplay';
 import { useStore } from '../services/storeService';
 import LazyImage from '../components/LazyImage';
-import { getProductById } from '../services/productService';
+import { getProductById, getSeenProduct } from '../services/productService';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { getAssetUrl } from '../services/apiClient';
@@ -27,8 +27,8 @@ function ProductDetailPage() {
   const { toggleWishlist, isWishlisted } = useWishlistContext();
   const navigate = useNavigate();
 
-  const [product, setProduct] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [product, setProduct] = useState(() => getSeenProduct(productId));
+  const [isLoading, setIsLoading] = useState(!product);
   const loader = useCatalogueLoader(isLoading);
   const [error, setError] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
@@ -42,7 +42,7 @@ function ProductDetailPage() {
   useEffect(() => {
     async function loadProduct() {
       try {
-        setIsLoading(true);
+        setIsLoading(!getSeenProduct(productId));
         setError(null);
         setSelectedSize(null);
         setSelectedImage(0);
@@ -99,7 +99,7 @@ function ProductDetailPage() {
         <div className="pdp__grid">
           <div className="pdp__gallery">
             <button className="photo pdp__main" onClick={() => setIsZoomOpen(true)} aria-label="Open photo full size">
-              <LazyImage src={images[selectedImage]} alt={product.name} />
+              <LazyImage src={images[selectedImage]} alt={product.name} eager />
               <span className="item__tag"><Badge type={product.badge} /></span>
             </button>
             <div className="pdp__base" />

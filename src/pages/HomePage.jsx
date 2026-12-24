@@ -9,7 +9,7 @@ import useCatalogueLoader from '../hooks/useCatalogueLoader';
 import ErrorMessage from '../components/ErrorMessage';
 import Logo from '../components/Logo';
 import useFetch from '../hooks/useFetch';
-import { getProducts } from '../services/productService';
+import { getProducts, getSeenProducts } from '../services/productService';
 import { formatPrice } from '../components/PriceDisplay';
 import { useStore } from '../services/storeService';
 import { BRAND } from '../config/brand';
@@ -20,13 +20,16 @@ const CATEGORIES = [
   { label: 'Jackets', cat: 'jackets', desc: 'Varsity, denim and track jackets', height: 100, img: '/catalogue/red-track-jacket-3.jpg' },
 ];
 
+const onlyFeatured = products => products.filter(p => p.featured);
+
 function HomePage() {
   const store = useStore();
   const fetchFeatured = useCallback(
-    () => getProducts().then(p => p.filter(x => x.featured)),
+    () => getProducts().then(onlyFeatured),
     []
   );
-  const { data: featured, isLoading, error, refetch } = useFetch(fetchFeatured);
+  const seen = getSeenProducts();
+  const { data: featured, isLoading, error, refetch } = useFetch(fetchFeatured, [], seen && onlyFeatured(seen));
   const loader = useCatalogueLoader(isLoading);
 
   return (

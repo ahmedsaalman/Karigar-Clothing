@@ -114,4 +114,8 @@ function ProductCard({ product }) {
   );
 }
 
-export default memo(ProductCard, (prev, next) => prev.product.id === next.product.id);
+// The list is refreshed quietly, so a card redraws only when its product really changed
+const isSame = ({ product: a }, { product: b }) =>
+  a.id === b.id && a.updatedAt === b.updatedAt && a.stockCount === b.stockCount;
+
+export default memo(ProductCard, isSame);

@@ -1,20 +1,22 @@
 // src/hooks/useFetch.js
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
-function useFetch(fetchFn, dependencies = []) {
-  const [data, setData] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+// With initialData the page shows that straight away and updates it quietly
+function useFetch(fetchFn, dependencies = [], initialData = null) {
+  const isQuiet = useRef(initialData !== null);
+  const [data, setData] = useState(initialData);
+  const [isLoading, setIsLoading] = useState(initialData === null);
   const [error, setError] = useState(null);
 
   const execute = useCallback(async () => {
     try {
-      setIsLoading(true);
+      setIsLoading(!isQuiet.current);
       setError(null);
       const result = await fetchFn();
       setData(result);
     } catch (err) {
-      setError(err.message);
+      if (!isQuiet.current) setError(err.message);
     } finally {
       setIsLoading(false);
     }
