@@ -41,7 +41,7 @@ export default function AdminLayout() {
         <Logo variant="wordmark" title="Libas Studio" />
       </div>
       <aside id="adm-nav" className={`adm-side ${menuOpen ? 'is-open' : ''}`}>
-        <Link to="/admin" className="adm-brand" aria-label="Libas Studio admin"><Logo variant="mark" /><Logo variant="wordmark" /></Link>
+        <Link to="/admin" className="adm-brand" aria-label="Libas Studio admin"><Logo variant="mark" circles /><Logo variant="wordmark" /></Link>
         <nav aria-label="Admin">
           {LINKS.map(([to, label, icon]) => (
             <NavLink key={to} to={to} end={to === '/admin'}>

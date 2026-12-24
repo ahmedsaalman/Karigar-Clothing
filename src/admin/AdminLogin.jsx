@@ -38,7 +38,7 @@ export default function AdminLogin() {
   return (
     <div className="adm adm-login">
       <form className="adm-login__card" onSubmit={submit}>
-        <Logo variant="full" title="Libas Studio" className="adm-login__logo" />
+        <Logo variant="full" title="Libas Studio" className="adm-login__logo" circles />
         <h1>Store admin</h1>
         {error && <p className="adm-alert" role="alert">{error}</p>}
         <Field label="Email">

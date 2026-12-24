@@ -96,7 +96,8 @@ Use `src/components/Logo.jsx`. Source files are in `logo/`.
 
 ## Motion
 
-- The hero stems rise and the dot drops, once. While the mouse is over لباس in the header (not the wordmark), the dot circles the mark and lands back in its place. That is the brand motion; don't add scroll reveals or lift-on-hover.
+- The hero stems take turns to fade to the next photo (`HeroStems`), one at a time, and stop on hover. They show only our own shoots, in `src/assets/home/hero`, never stock photos.
+- The hero stems rise and the dot drops, once. While the mouse is over لباس in the header, footer or admin logo (not the wordmark), the dot circles it and lands back in its place: `<Logo circles />`. That is the brand motion; don't add scroll reveals or lift-on-hover.
 - Otherwise use `--fast` for feedback and `--slow` for size changes. `prefers-reduced-motion` is handled globally.
 - Loading always shows the logo, through `LogoLoader`. `type="catalogue"` (the dot circles the mark) is for products, through `useCatalogueLoader` so the dot always finishes its turn; `type="page"`, the default, is for everything else. `Preloader` is the first-visit screen. A product or list that was already downloaded opens straight away, with no loader. Don't add other spinners or plain "Loading" text.
 

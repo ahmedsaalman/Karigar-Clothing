@@ -25,7 +25,7 @@ function Footer() {
       <footer className="ftr">
         <div className="wrap ftr__main">
           <Link to="/" className="ftr__logo" aria-label="Libas Studio, home">
-            <Logo variant="full" />
+            <Logo variant="full" circles />
           </Link>
 
           <nav aria-label="Footer">
