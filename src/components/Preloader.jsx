@@ -3,18 +3,24 @@
 
 import { useState, useEffect } from 'react';
 import Logo from './Logo';
+import { introRunsFor } from '../hooks/useCatalogueLoader';
 
 const SEEN_KEY = 'aamadmii_loaded';
+const INTRO = 950;
 
 function Preloader() {
-  const [isVisible, setIsVisible] = useState(() => sessionStorage.getItem(SEEN_KEY) !== 'true');
+  const [isVisible, setIsVisible] = useState(() => {
+    const isFirstVisit = sessionStorage.getItem(SEEN_KEY) !== 'true';
+    if (isFirstVisit) introRunsFor(INTRO); // loaders underneath wait for it
+    return isFirstVisit;
+  });
 
   useEffect(() => {
     if (!isVisible) return;
     const timer = setTimeout(() => {
       sessionStorage.setItem(SEEN_KEY, 'true');
       setIsVisible(false);
-    }, 950);
+    }, INTRO);
     return () => clearTimeout(timer);
   }, [isVisible]);
 

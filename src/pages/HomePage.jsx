@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import Welcome from '../components/Welcome';
 import ProductGrid from '../components/ProductGrid';
 import LogoLoader from '../components/LogoLoader';
+import useCatalogueLoader from '../hooks/useCatalogueLoader';
 import ErrorMessage from '../components/ErrorMessage';
 import Logo from '../components/Logo';
 import useFetch from '../hooks/useFetch';
@@ -27,6 +28,7 @@ function HomePage() {
     []
   );
   const { data: featured, isLoading, error, refetch } = useFetch(fetchFeatured);
+  const loader = useCatalogueLoader(isLoading);
 
   return (
     <>
@@ -46,9 +48,9 @@ function HomePage() {
           <h2>Featured shirts</h2>
           <Link to="/products" className="link">See all shirts</Link>
         </div>
-        {isLoading && <LogoLoader type="catalogue" message="Loading shirts..." />}
-        {!isLoading && error && <ErrorMessage message={error} onRetry={refetch} />}
-        {!isLoading && !error && featured && <ProductGrid products={featured.slice(0, 8)} />}
+        {loader && <LogoLoader {...loader} message="Loading shirts..." />}
+        {!loader && error && <ErrorMessage message={error} onRetry={refetch} />}
+        {!loader && !error && featured && <ProductGrid products={featured.slice(0, 8)} />}
       </section>
 
       <section className="cats">

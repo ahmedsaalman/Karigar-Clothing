@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useTransition } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom';
 import ProductGrid from '../components/ProductGrid';
 import LogoLoader from '../components/LogoLoader';
+import useCatalogueLoader from '../hooks/useCatalogueLoader';
 import ErrorMessage from '../components/ErrorMessage';
 import Logo from '../components/Logo';
 import Icon from '../components/Icon';
@@ -26,6 +27,7 @@ function ProductsPage() {
   const [isPending, startTransition] = useTransition();
 
   const { data: allProducts, isLoading, error, refetch } = useFetch(getProducts);
+  const loader = useCatalogueLoader(isLoading);
 
   // Any link to this page applies its own search, even when the URL is the same.
   // Picking a category is marked, so it keeps what was typed.
@@ -94,7 +96,7 @@ function ProductsPage() {
           <div>
             <h1>{filterCategory === 'all' ? 'All shirts' : <span className="shop__cat">{filterCategory.replace(/-/g, ' ')}</span>}</h1>
             <p role="status">
-              {isLoading || isSearching
+              {loader || isSearching
                 ? 'Looking...'
                 : `${processedProducts.length} ${processedProducts.length === 1 ? 'shirt' : 'shirts'}${searchQuery ? ` matching "${searchQuery}"` : ''}`}
             </p>
@@ -139,10 +141,10 @@ function ProductsPage() {
           </select>
         </div>
 
-        {isLoading && <LogoLoader type="catalogue" message="Loading shirts..." />}
-        {!isLoading && error && <ErrorMessage message={error} onRetry={refetch} />}
+        {loader && <LogoLoader {...loader} message="Loading shirts..." />}
+        {!loader && error && <ErrorMessage message={error} onRetry={refetch} />}
 
-        {!isLoading && !error && (
+        {!loader && !error && (
           processedProducts.length === 0 && !isSearching ? (
             <div className="empty">
               <Logo variant="mark" />
