@@ -24,19 +24,21 @@ test('loadEnv parses cors origins and defaults', () => {
   process.env = original;
 });
 
-test('loadEnv takes all Cloudinary keys or none', () => {
+test('loadEnv reads CLOUDINARY_URL', () => {
   const original = { ...process.env };
   Object.assign(process.env, {
     MONGO_URI: 'mongodb://localhost:27017/x', JWT_SECRET: 'a', JWT_REFRESH_SECRET: 'b',
-    CLOUDINARY_CLOUD_NAME: '', CLOUDINARY_API_KEY: '', CLOUDINARY_API_SECRET: '',
   });
-  assert.equal(loadEnv().cloudinary, null);
+  const read = (value) => {
+    process.env.CLOUDINARY_URL = value;
+    return loadEnv().cloudinary;
+  };
+  const account = { cloudName: 'shop', apiKey: '123', apiSecret: 's3-cret_' };
 
-  process.env.CLOUDINARY_CLOUD_NAME = 'shop';
-  assert.throws(() => loadEnv(), /CLOUDINARY_API_SECRET/);
-
-  process.env.CLOUDINARY_API_KEY = '123';
-  process.env.CLOUDINARY_API_SECRET = ' s3cret ';
-  assert.deepEqual(loadEnv().cloudinary, { cloudName: 'shop', apiKey: '123', apiSecret: 's3cret' });
+  assert.equal(read(''), null);
+  assert.deepEqual(read('cloudinary://123:s3-cret_@shop'), account);
+  assert.deepEqual(read('cloudinary://<123>:<s3-cret_>@shop'), account);
+  assert.throws(() => read('cloudinary://123@shop'), (error) =>
+    /must look like/.test(error.message) && !error.message.includes('123'));
   process.env = original;
 });

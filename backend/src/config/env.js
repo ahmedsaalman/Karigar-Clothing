@@ -11,14 +11,16 @@ const parseOrigins = (originsValue) => {
     .filter(Boolean);
 };
 
-// Optional: without these, uploaded photos are saved in backend/uploads
-const loadCloudinary = () => {
-  const keys = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
-  const [cloudName, apiKey, apiSecret] = keys.map((key) => (process.env[key] || '').trim());
-  if (!cloudName && !apiKey && !apiSecret) return null;
-  if (!cloudName || !apiKey || !apiSecret) {
-    throw new Error(`Set all of ${keys.join(', ')}, or none of them`);
+// Optional: without it, uploaded photos are saved in backend/uploads
+const parseCloudinaryUrl = (value) => {
+  // Cloudinary's template has <> around the key and secret, and they are easy to leave in
+  const url = (value || '').replace(/[<>\s]/g, '');
+  if (!url) return null;
+  const match = url.match(/^cloudinary:\/\/([^:@/]+):([^:@/]+)@([\w-]+)$/);
+  if (!match) {
+    throw new Error('CLOUDINARY_URL must look like cloudinary://API_KEY:API_SECRET@CLOUD_NAME');
   }
+  const [, apiKey, apiSecret, cloudName] = match;
   return { cloudName, apiKey, apiSecret };
 };
 
@@ -42,7 +44,7 @@ const loadEnv = () => {
     rateLimitMax: Number(process.env.RATE_LIMIT_MAX || 1000),
     accessTokenCookieName: process.env.ACCESS_TOKEN_COOKIE_NAME || 'aamadmii_access',
     refreshTokenCookieName: process.env.REFRESH_TOKEN_COOKIE_NAME || 'aamadmii_refresh',
-    cloudinary: loadCloudinary(),
+    cloudinary: parseCloudinaryUrl(process.env.CLOUDINARY_URL),
     adminSecret: process.env.ADMIN_REGISTRATION_SECRET,
     isProd: (process.env.NODE_ENV || 'development') === 'production',
   };

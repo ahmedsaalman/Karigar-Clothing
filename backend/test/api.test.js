@@ -4,10 +4,8 @@ process.env.MONGO_URI = process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017
 process.env.JWT_SECRET = 'test-access';
 process.env.JWT_REFRESH_SECRET = 'test-refresh';
 process.env.NODE_ENV = 'test';
-// Empty beats the real keys in .env, so tests never upload to the live account
-process.env.CLOUDINARY_CLOUD_NAME = '';
-process.env.CLOUDINARY_API_KEY = '';
-process.env.CLOUDINARY_API_SECRET = '';
+// Empty beats the real value in .env, so tests never upload to the live account
+process.env.CLOUDINARY_URL = '';
 
 const fs = require('node:fs');
 const path = require('node:path');
