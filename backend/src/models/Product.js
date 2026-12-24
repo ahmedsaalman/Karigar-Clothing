@@ -26,7 +26,8 @@ const ProductSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ['formal', 'casual', 'premium'],
+      lowercase: true,
+      trim: true,
     },
     sizes: {
       type: [String],
@@ -71,14 +72,18 @@ const ProductSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Hidden products stay in the admin panel but never appear in the shop
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
   },
   { timestamps: true }
 );
 
 // Auto-update inStock when stockCount changes
-ProductSchema.pre('save', function (next) {
+ProductSchema.pre('save', function () {
   this.inStock = this.stockCount > 0;
-  next();
 });
 
 module.exports = mongoose.model('Product', ProductSchema);

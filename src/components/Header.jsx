@@ -60,6 +60,7 @@ function Header() {
                 {link.label}
               </NavLink>
             ))}
+            {isAuthenticated && <NavLink to="/orders" className={linkClass('hdr__link')}>My orders</NavLink>}
             {isAdmin && <NavLink to="/admin" className={linkClass('hdr__link')}>Admin</NavLink>}
           </nav>
 
@@ -98,6 +99,7 @@ function Header() {
                   {link.label}
                 </NavLink>
               ))}
+              {isAuthenticated && <NavLink to="/orders" className={({ isActive }) => `hdr__big${isActive ? ' is-on' : ''}`}>My orders</NavLink>}
               {isAdmin && <NavLink to="/admin" className={({ isActive }) => `hdr__big${isActive ? ' is-on' : ''}`}>Admin</NavLink>}
               <div className="hdr__minor">
                 <Link to="/wishlist" className="link">Wishlist{wishlistCount > 0 && ` (${wishlistCount})`}</Link>

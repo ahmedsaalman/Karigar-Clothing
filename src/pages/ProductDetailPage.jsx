@@ -5,12 +5,14 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import Badge from '../components/Badge';
-import PriceDisplay from '../components/PriceDisplay';
+import PriceDisplay, { formatPrice } from '../components/PriceDisplay';
+import { useStore } from '../services/storeService';
 import LazyImage from '../components/LazyImage';
 import { getProductById } from '../services/productService';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { getAssetUrl } from '../services/apiClient';
+import { track } from '../services/track';
 import ImageZoomPortal from '../components/ImageZoomPortal';
 import Icon from '../components/Icon';
 import { useWishlistContext } from '../context/WishlistContext';
@@ -19,7 +21,8 @@ import { BRAND } from '../config/brand';
 function ProductDetailPage() {
   const { productId } = useParams();
   const { addToCart } = useCart();
-  const { showSuccess } = useToast();
+  const store = useStore();
+  const { showSuccess, showError } = useToast();
   const { toggleWishlist, isWishlisted } = useWishlistContext();
   const navigate = useNavigate();
 
@@ -45,6 +48,7 @@ function ProductDetailPage() {
 
         const data = await getProductById(productId);
         setProduct(data);
+        track('product', data.id);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -60,10 +64,12 @@ function ProductDetailPage() {
       setSizeError(true);
       return;
     }
-    for (let i = 0; i < quantity; i++) {
-      addToCart(product, selectedSize);
+    const added = addToCart(product, selectedSize, { quantity, color: product.colorNames?.[selectedColor] });
+    if (!added) {
+      showError(`Your cart already has all the ${product.name} we can send in one order`);
+      return;
     }
-    showSuccess(`${quantity > 1 ? `${quantity} × ` : ''}${product.name}, size ${selectedSize}, added to cart`);
+    showSuccess(`${added > 1 ? `${added} × ` : ''}${product.name}, size ${selectedSize}, added to cart`);
     setAddedToCart(true);
     setSizeError(false);
     setTimeout(() => setAddedToCart(false), 1500);
@@ -179,7 +185,7 @@ function ProductDetailPage() {
 
             <ul className="pdp__facts">
               <li>{product.inStock ? `${product.stockCount} in stock` : 'Out of stock right now'}</li>
-              <li>Free delivery over Rs 5,000, otherwise Rs 250</li>
+              <li>Free delivery over {formatPrice(store.freeShippingThreshold)}, otherwise {formatPrice(store.shippingFee)}</li>
               <li>Cash on delivery</li>
               <li><a className="link link--inline" href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer">Ask about this shirt on WhatsApp</a></li>
             </ul>

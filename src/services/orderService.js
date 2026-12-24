@@ -7,16 +7,12 @@ async function placeOrder({
   paymentMethod,
   orderNotes,
   discountCode,
-  discountPercent,
-  subtotal,
-  shipping,
-  grandTotal,
 }) {
-  // Map cart items to the shape the backend expects
+  // Prices and totals are worked out by the server, never sent from the browser
   const items = cartItems.map((item) => ({
     productId: item.id,
-    name: item.name,
     size: item.size,
+    color: item.color || '',
     quantity: item.quantity,
   }));
 
@@ -26,10 +22,6 @@ async function placeOrder({
     paymentMethod,
     orderNotes,
     discountCode,
-    discountPercent,
-    subtotal,
-    shipping,
-    grandTotal,
   });
 
   return data.order; // contains orderId, status, etc.

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { postRequest, getAssetUrl } from '../services/apiClient';
@@ -11,6 +12,7 @@ import Logo from '../components/Logo';
 import Icon from '../components/Icon';
 
 function CartPage() {
+  const { isAuthenticated } = useAuth();
   const {
     cartItems,
     cartCount,
@@ -19,6 +21,8 @@ function CartPage() {
     discountAmount,
     cartTotal,
     shipping,
+    freeShippingThreshold,
+    canAddMore,
     grandTotal,
     removeFromCart,
     updateQuantity,
@@ -38,7 +42,7 @@ function CartPage() {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
 
   function handleRemove(item) {
-    removeFromCart(item.id, item.size);
+    removeFromCart(item.key);
     showSuccess(`${item.name} removed`);
   }
 
@@ -58,6 +62,10 @@ function CartPage() {
 
   async function handleApplyDiscount() {
     if (!discountInput.trim()) return;
+    if (!isAuthenticated) {
+      showError('Log in first to use a discount code');
+      return;
+    }
 
     setDiscountLoading(true);
     try {
@@ -108,17 +116,17 @@ function CartPage() {
         <div className="split">
           <ul className="cart__list">
             {cartItems.map(item => (
-              <li key={`${item.id}-${item.size}`} className="cart__item">
+              <li key={item.key} className="cart__item">
                 <Link to={`/products/${item.id}`} className="cart__photo" tabIndex={-1} aria-hidden="true">
                   <LazyImage src={getAssetUrl(item.image)} alt="" />
                 </Link>
                 <div className="cart__info">
                   <h2><Link to={`/products/${item.id}`}>{item.name}</Link></h2>
-                  <p>Size {item.size}, {formatPrice(item.price)} each</p>
+                  <p>Size {item.size}, {item.color && `${item.color}, `}{formatPrice(item.price)} each</p>
                   <div className="qty">
-                    <button onClick={() => updateQuantity(item.id, item.size, item.quantity - 1)} aria-label={`One less ${item.name}`}><Icon name="minus" size={16} /></button>
+                    <button onClick={() => updateQuantity(item.key, item.quantity - 1)} aria-label={`One less ${item.name}`}><Icon name="minus" size={16} /></button>
                     <output aria-label="Quantity">{item.quantity}</output>
-                    <button onClick={() => updateQuantity(item.id, item.size, item.quantity + 1)} aria-label={`One more ${item.name}`}><Icon name="plus" size={16} /></button>
+                    <button disabled={!canAddMore(item)} onClick={() => updateQuantity(item.key, item.quantity + 1)} aria-label={`One more ${item.name}`}><Icon name="plus" size={16} /></button>
                   </div>
                 </div>
                 <div className="cart__side">
@@ -141,7 +149,7 @@ function CartPage() {
               )}
               <div><span>Delivery</span><span>{shipping === 0 ? 'Free' : formatPrice(shipping)}</span></div>
               {shipping > 0 && (
-                <p className="hint">Spend {formatPrice(5000 - cartTotal)} more and delivery is free.</p>
+                <p className="hint">Spend {formatPrice(freeShippingThreshold - cartTotal)} more and delivery is free.</p>
               )}
               <div className="rows__total"><span>Total</span><span>{formatPrice(grandTotal)}</span></div>
             </div>

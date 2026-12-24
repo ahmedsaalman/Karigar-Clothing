@@ -7,6 +7,8 @@ const mapProduct = (product) => ({
   ...product,
   id: product._id ?? product.id,
   image: product.thumbnail ?? product.image,
+  // Some products only have a thumbnail
+  images: product.images?.length ? product.images : [product.thumbnail ?? product.image],
 });
 
 // ── Get all products ──────────────────────────────────────────
@@ -46,7 +48,9 @@ async function getProductById(id) {
   try {
     const data = await getRequest(`/products/${id}`);
     return mapProduct(data.product);
-  } catch {
+  } catch (error) {
+    // The shop answered: this product is gone or hidden
+    if (error.message === 'Product not found') throw error;
     // Fall back to local data
     const product = localProducts.find(
       p => String(p.id) === String(id) || p.slug === id

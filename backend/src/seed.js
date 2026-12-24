@@ -107,7 +107,7 @@ const products = [
     images: ['https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=800'],
     rating: 4.9,
     reviewCount: 45,
-    description: 'Superfine merino wool with natural temperature regulation. The pinnacle of Aam Admii craftsmanship.',
+    description: 'Superfine merino wool with natural temperature regulation.',
     badge: 'premium',
     featured: true,
   },
@@ -314,7 +314,7 @@ const seed = async () => {
 
   const clearOnly = process.argv.includes('--clear');
 
-  console.log('\n🌱 Aam Admii Seed Script');
+  console.log('\n🌱 Libas Studio seed script');
   console.log('─────────────────────');
 
   // Clear existing data
@@ -338,13 +338,14 @@ const seed = async () => {
   console.log(`✅ Seeded ${codes.length} discount codes`);
 
   // Seed Admin User (requested default credentials)
+  const adminEmail = process.env.ADMIN_EMAIL || 'admin@aamadmii';
   await User.create({
     name: 'Admin User',
-    email: 'admin@aamadmii',
-    password: 'ahmed96955',
+    email: adminEmail,
+    password: process.env.ADMIN_PASSWORD || 'ahmed96955',
     role: 'admin',
   });
-  console.log('✅ Seeded admin user (admin@aamadmii / ahmed96955)');
+  console.log(`✅ Seeded admin user (${adminEmail})`);
 
   console.log('\nReady! Start the server with: npm run dev\n');
   await mongoose.connection.close();

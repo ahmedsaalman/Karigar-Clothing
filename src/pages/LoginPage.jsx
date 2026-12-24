@@ -8,7 +8,7 @@ const VALIDATION_RULES = {
   email: {
     required: true,
     requiredMessage: 'Email is required',
-    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    pattern: /^[^\s@]+@[^\s@]+$/,
     patternMessage: 'Please enter a valid email address',
   },
   password: {
@@ -43,7 +43,11 @@ function LoginPage() {
 
   const onSubmit = async (formValues) => {
     try {
-      await login(formValues.email, formValues.password);
+      const user = await login(formValues.email, formValues.password);
+      if (user.role === 'admin' && from === '/') {
+        navigate('/admin', { replace: true });
+        return;
+      }
       // Send them back to the page they tried to visit when they were redirected to the login page. Use { replace: true } so we don't create another entry in the history stack for the login page.
       navigate(from, { replace: true });
     } catch (error) {

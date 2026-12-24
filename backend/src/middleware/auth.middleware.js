@@ -30,6 +30,10 @@ const protect = async (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({ success: false, message: 'User no longer exists' });
     }
+    // tokenVersion changes on "log out everywhere", password change and blocking
+    if (req.user.isBlocked || req.user.tokenVersion !== decoded.version) {
+      return res.status(401).json({ success: false, message: 'Session is no longer valid' });
+    }
 
     next();
   } catch {

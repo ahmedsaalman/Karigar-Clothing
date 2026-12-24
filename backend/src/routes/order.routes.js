@@ -6,6 +6,7 @@ const {
   getOrderById,
   getAllOrders,
   updateOrderStatus,
+  updateOrderDetails,
 } = require('../controllers/order.controller');
 const { protect, adminOnly } = require('../middleware/auth.middleware');
 
@@ -23,6 +24,10 @@ router.post(
     body('items.*.quantity')
       .isInt({ min: 1, max: 20 })
       .withMessage('Quantity must be between 1 and 20'),
+    body('items.*.color').optional().isString(),
+    body('shippingAddress.*').isString().isLength({ max: 300 }).withMessage('Address is too long'),
+    body('orderNotes').optional().isString().isLength({ max: 1000 }).withMessage('Notes are too long'),
+    body('discountCode').optional({ values: 'null' }).isString(),
     body('shippingAddress.firstName').trim().notEmpty().withMessage('First name is required'),
     body('shippingAddress.lastName').trim().notEmpty().withMessage('Last name is required'),
     body('shippingAddress.email').isEmail().withMessage('Valid email is required'),
@@ -41,5 +46,6 @@ router.get('/', getMyOrders);
 router.get('/admin/all', adminOnly, getAllOrders);
 router.get('/:id', getOrderById);
 router.patch('/:id/status', adminOnly, updateOrderStatus);
+router.patch('/:id', adminOnly, updateOrderDetails);
 
 module.exports = router;

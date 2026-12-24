@@ -1,13 +1,15 @@
 // src/pages/FaqPage.jsx
 
 import { Accordion } from '../components/Accordion';
+import { formatPrice } from '../components/PriceDisplay';
+import { useStore } from '../services/storeService';
 import { BRAND } from '../config/brand';
 
-const FAQS = [
+const getFaqs = store => [
   {
     id: 'delivery',
     question: 'How much is delivery, and how long does it take?',
-    answer: 'Delivery is Rs 250, and free when your order is over Rs 5,000. We deliver within Pakistan in 3 to 5 working days.',
+    answer: `Delivery is ${formatPrice(store.shippingFee)}, and free when your order is over ${formatPrice(store.freeShippingThreshold)}. We deliver within Pakistan in 3 to 5 working days.`,
   },
   {
     id: 'pay',
@@ -37,11 +39,12 @@ const FAQS = [
   {
     id: 'track',
     question: 'Where is my order?',
-    answer: `Message ${BRAND.phone} on WhatsApp with your name and order number and we will check for you.`,
+    answer: `Sign in and open My orders to see where it is. You can also message ${BRAND.phone} on WhatsApp with your order number.`,
   },
 ];
 
 function FaqPage() {
+  const store = useStore();
   return (
     <>
       <style>{faqCSS}</style>
@@ -51,7 +54,7 @@ function FaqPage() {
           <p>Can't find it here? Ask a person.</p>
           <a href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer" className="btn">WhatsApp {BRAND.phone}</a>
         </div>
-        <Accordion items={FAQS} />
+        <Accordion items={getFaqs(store)} />
       </div>
     </>
   );

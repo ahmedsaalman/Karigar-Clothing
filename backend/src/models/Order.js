@@ -1,4 +1,8 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
+
+const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
+const PAYMENT_STATUSES = ['unpaid', 'paid', 'refunded'];
 
 const OrderItemSchema = new mongoose.Schema({
   product: {
@@ -9,6 +13,7 @@ const OrderItemSchema = new mongoose.Schema({
   name: { type: String, required: true },
   price: { type: Number, required: true },
   size: { type: String, required: true },
+  color: { type: String, default: '' },
   quantity: { type: Number, required: true, min: 1 },
   image: { type: String },
 });
@@ -69,21 +74,40 @@ const OrderSchema = new mongoose.Schema(
     grandTotal: { type: Number, required: true },
     status: {
       type: String,
-      enum: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'],
+      enum: ORDER_STATUSES,
       default: 'pending',
     },
+    statusHistory: [
+      {
+        _id: false,
+        status: { type: String, enum: ORDER_STATUSES },
+        at: { type: Date, default: Date.now },
+      },
+    ],
+    paymentStatus: {
+      type: String,
+      enum: PAYMENT_STATUSES,
+      default: 'unpaid',
+    },
+    courier: { type: String, default: '', trim: true, maxlength: 100 },
+    trackingNumber: { type: String, default: '', trim: true, maxlength: 100 },
+    adminNote: { type: String, default: '', trim: true, maxlength: 2000 },
   },
   { timestamps: true }
 );
 
 // Auto-generate orderId before saving
-OrderSchema.pre('save', function (next) {
+OrderSchema.pre('save', function () {
   if (!this.orderId) {
-    const timestamp = Date.now().toString().slice(-6);
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-    this.orderId = `KRG-${timestamp}${random}`;
+    const timestamp = Date.now().toString(36).slice(-6);
+    const random = crypto.randomBytes(2).toString('hex');
+    this.orderId = `LS-${timestamp}${random}`.toUpperCase();
   }
-  next();
 });
 
+OrderSchema.index({ createdAt: -1 });
+OrderSchema.index({ user: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Order', OrderSchema);
+module.exports.ORDER_STATUSES = ORDER_STATUSES;
+module.exports.PAYMENT_STATUSES = PAYMENT_STATUSES;

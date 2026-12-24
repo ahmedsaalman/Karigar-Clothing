@@ -1,11 +1,13 @@
 const express = require('express');
 const { body } = require('express-validator');
+const rateLimit = require('express-rate-limit');
 const {
   register,
   login,
   refreshToken,
   logout,
   logoutAll,
+  changePassword,
   getMe,
 } = require('../controllers/auth.controller');
 const { protect } = require('../middleware/auth.middleware');
@@ -25,8 +27,34 @@ const loginValidation = [
   body('password').notEmpty().withMessage('Password is required'),
 ];
 
+// Slows down password guessing: only failed attempts count
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many failed attempts. Please try again in 15 minutes.',
+  },
+});
+
 router.post('/register', registerValidation, register);
-router.post('/login', loginValidation, login);
+router.post('/login', loginLimiter, loginValidation, login);
+router.put(
+  '/password',
+  protect,
+  loginLimiter,
+  [
+    body('currentPassword').isString().notEmpty().withMessage('Current password is required'),
+    body('newPassword')
+      .isString()
+      .isLength({ min: 8, max: 72 })
+      .withMessage('New password must be 8 to 72 characters'),
+  ],
+  changePassword
+);
 router.post('/refresh-token', refreshToken);
 router.post('/logout', logout);
 router.post('/logout-all', protect, logoutAll);

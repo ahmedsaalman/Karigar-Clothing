@@ -21,6 +21,10 @@ export function setAccessToken(token) {
   }
 }
 
+export function hasAccessToken() {
+  return Boolean(accessToken);
+}
+
 export function registerUnauthorizedHandler(handler) {
   onUnauthorized = handler;
 }
@@ -41,7 +45,8 @@ async function request(path, options = {}, retryOn401 = true) {
     credentials: 'include',
   });
 
-  if (response.status === 401 && retryOn401 && path !== '/auth/refresh-token') {
+  // A 401 from sign-in means a wrong password, not an expired session
+  if (response.status === 401 && retryOn401 && path !== '/auth/login') {
     const refreshed = await refreshAccessToken();
     if (refreshed) {
       return request(path, options, false);
@@ -67,12 +72,24 @@ async function request(path, options = {}, retryOn401 = true) {
   return payload;
 }
 
-export async function refreshAccessToken() {
+// Each refresh replaces the session cookie, so two at once would sign the
+// user out. This tab shares one request, and the lock makes other tabs wait.
+let refreshing = null;
+export function refreshAccessToken() {
+  refreshing ??= (navigator.locks
+    ? navigator.locks.request('aamadmii_refresh', requestNewToken)
+    : requestNewToken()
+  ).finally(() => { refreshing = null; });
+  return refreshing;
+}
+
+async function requestNewToken() {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/refresh-token`, {
       method: 'POST',
       credentials: 'include',
     });
+    if (response.status === 401) setAccessToken(null);
     if (!response.ok) return false;
     const payload = await response.json();
     setAccessToken(payload.token);
@@ -80,6 +97,27 @@ export async function refreshAccessToken() {
   } catch {
     return false;
   }
+}
+
+// Sends the file itself, so the browser never has to encode it
+export async function uploadImage(file) {
+  const data = await request('/admin/uploads', {
+    method: 'POST',
+    body: file,
+    headers: { 'Content-Type': file.type },
+  });
+  return data.url;
+}
+
+// Fire and forget: still delivered if the visitor leaves the page
+export function sendBeaconJson(path, data) {
+  fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    keepalive: true,
+    credentials: 'omit',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  }).catch(() => {});
 }
 
 export function getRequest(path) {

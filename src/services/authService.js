@@ -2,6 +2,7 @@ import {
   getRequest,
   postRequest,
   setAccessToken,
+  hasAccessToken,
   refreshAccessToken,
   registerUnauthorizedHandler,
 } from './apiClient';
@@ -19,8 +20,8 @@ async function login(email, password) {
 }
 
 async function getMe() {
-  const refreshed = await refreshAccessToken();
-  if (!refreshed) return null;
+  // Only refresh when needed: a reload during a refresh would end the session
+  if (!hasAccessToken() && !(await refreshAccessToken())) return null;
   const data = await getRequest('/auth/me');
   return data.user;
 }

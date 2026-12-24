@@ -1,12 +1,18 @@
 // src/pages/CheckoutPage.jsx
 
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import useForm from '../hooks/useForm';
 import FormField from '../components/FormField';
 import withAuthGuard from '../components/withAuthGuard';
+import PaymentDetails from '../components/PaymentDetails';
+import { useAuth } from '../context/AuthContext';
 import { getAssetUrl } from '../services/apiClient';
+import { placeOrder } from '../services/orderService';
+import { useStore } from '../services/storeService';
+import { track } from '../services/track';
 import { formatPrice } from '../components/PriceDisplay';
 import LazyImage from '../components/LazyImage';
 import Logo from '../components/Logo';
@@ -108,7 +114,11 @@ function CheckoutPage() {
     discountAmount,
   } = useCart();
   const { showSuccess, showError } = useToast();
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const store = useStore();
+  const [order, setOrder] = useState(null);
+
+  useEffect(() => { track('checkout'); }, []);
 
   const {
     values,
@@ -118,21 +128,40 @@ function CheckoutPage() {
     handleChange,
     handleBlur,
     handleSubmit,
-  } = useForm(INITIAL_VALUES, VALIDATION_RULES);
+  } = useForm({ ...INITIAL_VALUES, email: user?.email || '' }, VALIDATION_RULES);
 
-  async function onSubmit() {
+  // Bank and EasyPaisa are only offered once the admin has added the account details
+  const paymentMethods = PAYMENT_METHODS.filter(({ value }) =>
+    value === 'cod' || (value === 'bank' ? store.bankAccountNumber : store.easypaisaNumber));
+
+  async function onSubmit(formValues) {
     try {
-      // Logic for actual order placement is skipped as per request
-      showSuccess('order placing yet to be implemented thankyou for ordering');
-      
-      // Optionally clear cart and redirect to home after a delay
-      setTimeout(() => {
-        clearCart();
-        navigate('/');
-      }, 3000);
+      const { paymentMethod, orderNotes, agreedToTerms: _agreed, ...shippingAddress } = formValues;
+      const placed = await placeOrder({ cartItems, shippingAddress, paymentMethod, orderNotes, discountCode });
+      setOrder(placed);
+      clearCart();
+      showSuccess('Order placed');
+      window.scrollTo(0, 0);
     } catch (error) {
       showError(error.message || 'Could not place order');
     }
+  }
+
+  if (order) {
+    return (
+      <div className="wrap page">
+        <div className="empty">
+          <Logo variant="mark" />
+          <h1>Order placed</h1>
+          <p>Your order number is <strong>{order.orderId}</strong>. The total is {formatPrice(order.grandTotal)}.</p>
+          <PaymentDetails method={order.paymentMethod} store={store} />
+          <div className="empty__actions">
+            <Link to="/orders" className="btn">See my orders</Link>
+            <Link to="/products" className="btn btn--line">Keep shopping</Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (cartItems.length === 0) {
@@ -200,7 +229,7 @@ function CheckoutPage() {
             <section className="panel">
               <h2>How to pay</h2>
               <div className="co__pay" role="radiogroup" aria-label="How to pay">
-                {PAYMENT_METHODS.map(method => (
+                {paymentMethods.map(method => (
                   <label key={method.value} className={`co__method ${values.paymentMethod === method.value ? 'is-on' : ''}`}>
                     <input type="radio" name="paymentMethod" value={method.value} checked={values.paymentMethod === method.value} onChange={handleChange} />
                     <span className="co__mark" />
@@ -215,11 +244,11 @@ function CheckoutPage() {
             <h2>Your order</h2>
             <ul className="co__items">
               {cartItems.map(item => (
-                <li key={`${item.id}-${item.size}`}>
+                <li key={item.key}>
                   <span className="co__photo"><LazyImage src={getAssetUrl(item.image)} alt="" /></span>
                   <span className="co__name">
                     <strong>{item.name}</strong>
-                    <span>Size {item.size}, quantity {item.quantity}</span>
+                    <span>Size {item.size}, {item.color && `${item.color}, `}quantity {item.quantity}</span>
                   </span>
                   <span>{formatPrice(item.price * item.quantity)}</span>
                 </li>
