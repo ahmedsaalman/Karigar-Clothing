@@ -1,5 +1,6 @@
 import { useEffect, useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Icon from './Icon';
 
 function ImageZoomPortal({ images, initialIndex = 0, onClose }) {
   // Using uncontrolled state for current index within portal
@@ -39,114 +40,30 @@ function ImageZoomPortal({ images, initialIndex = 0, onClose }) {
   }, [handlePrev, handleNext, onClose]);
 
   const modalContent = (
-    <div style={styles.overlay} onClick={onClose}>
-      <button style={styles.closeBtn} onClick={onClose} aria-label="Close">
-        ✕
-      </button>
-
-      {images.length > 1 && (
-        <button
-          style={{ ...styles.navBtn, left: '20px' }}
-          onClick={handlePrev}
-          aria-label="Previous image"
-        >
-          ‹
-        </button>
-      )}
-
-      <div style={styles.imageContainer} onClick={e => e.stopPropagation()}>
-        <img
-          src={images[currentIndex]}
-          alt={`Zoomed view ${currentIndex + 1}`}
-          style={styles.image}
-        />
-        <div style={styles.counter}>
-          {currentIndex + 1} / {images.length}
-        </div>
+    <>
+      <style>{zoomCSS}</style>
+      <div className="zoom" onClick={onClose} role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <img src={images[currentIndex]} alt={`Photo ${currentIndex + 1} of ${images.length}`} onClick={e => e.stopPropagation()} />
+        <button className="icon-btn zoom__close" onClick={onClose} aria-label="Close" autoFocus><Icon name="close" /></button>
+        {images.length > 1 && (
+          <div className="zoom__nav" onClick={e => e.stopPropagation()}>
+            <button className="icon-btn" onClick={handlePrev} aria-label="Previous photo"><Icon name="left" /></button>
+            <span>{currentIndex + 1} of {images.length}</span>
+            <button className="icon-btn" onClick={handleNext} aria-label="Next photo"><Icon name="right" /></button>
+          </div>
+        )}
       </div>
-
-      {images.length > 1 && (
-        <button
-          style={{ ...styles.navBtn, right: '20px' }}
-          onClick={handleNext}
-          aria-label="Next image"
-        >
-          ›
-        </button>
-      )}
-    </div>
+    </>
   );
 
   return createPortal(modalContent, document.body);
 }
 
-const styles = {
-  overlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    width: '100vw',
-    height: '100vh',
-    backgroundColor: 'rgba(0, 0, 0, 0.9)',
-    zIndex: 9999,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backdropFilter: 'blur(5px)',
-  },
-  closeBtn: {
-    position: 'absolute',
-    top: '24px',
-    right: '32px',
-    background: 'none',
-    border: 'none',
-    color: '#ffffff',
-    fontSize: '2rem',
-    cursor: 'pointer',
-    zIndex: 10000,
-    padding: '10px',
-    opacity: 0.8,
-  },
-  navBtn: {
-    position: 'absolute',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    background: 'rgba(255, 255, 255, 0.1)',
-    border: 'none',
-    color: '#ffffff',
-    fontSize: '3rem',
-    width: '60px',
-    height: '60px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    borderRadius: '50%',
-    zIndex: 10000,
-    transition: 'background-color 0.2s',
-  },
-  imageContainer: {
-    position: 'relative',
-    maxWidth: '90vw',
-    maxHeight: '90vh',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  image: {
-    maxWidth: '100%',
-    maxHeight: '85vh',
-    objectFit: 'contain',
-    borderRadius: '4px',
-    boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
-  },
-  counter: {
-    color: '#ffffff',
-    marginTop: '16px',
-    fontSize: '0.9rem',
-    letterSpacing: '2px',
-    opacity: 0.8,
-  },
-};
+const zoomCSS = `
+  .zoom { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 64px 16px; background: var(--white); cursor: zoom-out; animation: fade 160ms both; }
+  .zoom img { max-width: 100%; max-height: calc(100dvh - 128px); object-fit: contain; cursor: default; }
+  .zoom__close { position: absolute; top: 14px; right: 14px; }
+  .zoom__nav { position: absolute; bottom: 10px; display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; cursor: default; }
+`;
 
 export default ImageZoomPortal;

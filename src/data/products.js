@@ -92,7 +92,7 @@ const products = [
     image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=800",
     rating: 4.9,
     reviewCount: 45,
-    description: "Superfine merino wool with natural temperature regulation. The pinnacle of Aam Admii craftsmanship.",
+    description: "Superfine merino wool with natural temperature regulation. The pinnacle of Libas Studio craftsmanship.",
     badge: "premium",
     featured: true,
   },

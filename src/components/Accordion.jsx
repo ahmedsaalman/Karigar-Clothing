@@ -1,131 +1,50 @@
-import { createContext, useContext, useState, useRef } from 'react';
+// src/components/Accordion.jsx
 
-const AccordionContext = createContext();
+import { useState } from 'react';
 
-export function Accordion({ children, style }) {
-  const [activeItem, setActiveItem] = useState(null);
-
-  const toggleItem = (id) => {
-    setActiveItem(prev => (prev === id ? null : id));
-  };
+// items: [{ id, question, answer }]
+export function Accordion({ items }) {
+  const [openId, setOpenId] = useState(items[0]?.id ?? null);
 
   return (
-    <AccordionContext.Provider value={{ activeItem, toggleItem }}>
-      <div style={{ ...styles.accordion, ...style }}>
-        {children}
+    <>
+      <style>{accordionCSS}</style>
+      <div className="acc">
+        {items.map(({ id, question, answer }) => {
+          const isOpen = openId === id;
+          return (
+            <div key={id} className={`acc__item ${isOpen ? 'is-open' : ''}`}>
+              <h2>
+                <button
+                  className="acc__q"
+                  onClick={() => setOpenId(isOpen ? null : id)}
+                  aria-expanded={isOpen}
+                  aria-controls={`${id}-answer`}
+                >
+                  {question}
+                  <span className="acc__dot" />
+                </button>
+              </h2>
+              <div className="acc__a" id={`${id}-answer`} inert={!isOpen}>
+                <div><p>{answer}</p></div>
+              </div>
+            </div>
+          );
+        })}
       </div>
-    </AccordionContext.Provider>
+    </>
   );
 }
 
-export function AccordionItem({ id, children, style }) {
-  return (
-    <div style={{ ...styles.item, ...style }}>
-      {/* We pass down the id implicitly or use Context. 
-          Actually, we can just render the children and let them access context.
-          Wait, children need to know the 'id'. We can clone children and pass the id,
-          but using a specific context or passing props is easier. */}
-      {React.Children.map(children, child => {
-        if (React.isValidElement(child)) {
-          return React.cloneElement(child, { id });
-        }
-        return child;
-      })}
-    </div>
-  );
-}
-
-export function AccordionHeader({ id, children, style }) {
-  const { activeItem, toggleItem } = useContext(AccordionContext);
-  const isActive = activeItem === id;
-
-  return (
-    <button
-      style={{ ...styles.header, ...style }}
-      onClick={() => toggleItem(id)}
-      aria-expanded={isActive}
-    >
-      <span style={styles.headerText}>{children}</span>
-      <span style={styles.icon}>
-        {isActive ? '−' : '+'}
-      </span>
-    </button>
-  );
-}
-
-export function AccordionPanel({ id, children, style }) {
-  const { activeItem } = useContext(AccordionContext);
-  const isActive = activeItem === id;
-  const contentRef = useRef(null);
-
-  return (
-    <div
-      style={{
-        ...styles.panel,
-        ...style,
-        maxHeight: isActive && contentRef.current ? `${contentRef.current.scrollHeight}px` : '0px',
-        opacity: isActive ? 1 : 0,
-      }}
-    >
-      <div ref={contentRef} style={styles.panelContent}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-import React from 'react';
-
-const styles = {
-  accordion: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-    maxWidth: '800px',
-    margin: '0 auto',
-  },
-  item: {
-    border: '1px solid #2a2a2a',
-    borderRadius: '8px',
-    overflow: 'hidden',
-    backgroundColor: '#1a1a1a',
-    transition: 'border-color 0.3s ease',
-  },
-  header: {
-    width: '100%',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '24px 32px',
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    textAlign: 'left',
-    transition: 'background-color 0.2s',
-  },
-  headerText: {
-    fontSize: '1.1rem',
-    fontWeight: '700',
-    color: '#ffffff',
-    fontFamily: 'var(--font-display)',
-    letterSpacing: '0.5px',
-  },
-  icon: {
-    fontSize: '1.2rem',
-    color: '#d4af37',
-    fontWeight: '400',
-    lineHeight: '1',
-    transition: 'transform 0.3s ease',
-  },
-  panel: {
-    overflow: 'hidden',
-    transition: 'max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease',
-  },
-  panelContent: {
-    padding: '0 32px 32px 32px',
-    color: '#aaa',
-    fontSize: '0.95rem',
-    lineHeight: '1.8',
-    fontFamily: 'var(--font-body)',
-  },
-};
+const accordionCSS = `
+  .acc__item { border-bottom: 1px solid var(--grey-1); }
+  .acc__item:first-child { border-top: var(--baseline) solid var(--ink); }
+  .acc__q { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; text-align: left; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.15; }
+  .acc__q:hover { color: var(--red); }
+  .acc__dot { flex: none; width: 14px; height: 14px; margin-right: 4px; border-radius: 50%; background: var(--grey-1); transition: background-color var(--fast), scale var(--slow) var(--ease); }
+  .acc__item.is-open .acc__dot { background: var(--red); scale: 1.5; }
+  .acc__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--slow) var(--ease); }
+  .acc__item.is-open .acc__a { grid-template-rows: 1fr; }
+  .acc__a > div { overflow: hidden; }
+  .acc__a p { max-width: 62ch; padding-bottom: 26px; color: var(--grey-3); }
+`;

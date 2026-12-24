@@ -1,113 +1,78 @@
 // src/pages/HomePage.jsx
 
 import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Welcome from '../components/Welcome';
 import ProductGrid from '../components/ProductGrid';
-import StatsBar from '../components/StatsBar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
+import Logo from '../components/Logo';
 import useFetch from '../hooks/useFetch';
 import { getProducts } from '../services/productService';
-import apiClient from '../services/apiClient';
+import { BRAND } from '../config/brand';
+import stripeBack from '../assets/home/stripe-back.jpg';
+
+const CATEGORIES = [
+  { label: 'Formal', cat: 'formal', desc: 'For the office and weddings', height: 80, img: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80&w=800' },
+  { label: 'Casual', cat: 'casual', desc: 'For days off', height: 64, img: 'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&q=80&w=800' },
+  { label: 'Premium', cat: 'premium', desc: 'Knits, merino and silk blends', height: 100, img: stripeBack },
+];
 
 function HomePage() {
-  const navigate = useNavigate();
-
-  const promoUrl = 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&q=80&w=1200';
-  const article1 = 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80&w=800';
-  const article2 = 'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&q=80&w=800';
-  const article3 = 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=800';
-
   const fetchFeatured = useCallback(
     () => getProducts().then(p => p.filter(x => x.featured)),
     []
   );
-  const { data: featuredProducts, isLoading, error, refetch } = useFetch(fetchFeatured);
+  const { data: featured, isLoading, error, refetch } = useFetch(fetchFeatured);
 
   return (
     <>
       <style>{homeCSS}</style>
 
-      {/* ── Hero ── */}
       <Welcome />
 
-      {/* ── Stats ── */}
-      <StatsBar products={150} happyCustomers={10000} yearsOfCraft={8} citiesDelivered={45} />
+      <section className="wrap terms">
+        <p>
+          Delivery is free over <strong>Rs 5,000</strong>. Pay <strong>cash at your door</strong>.
+          Wrong size? Exchange it within <strong>14 days</strong>.
+        </p>
+      </section>
 
-      {/* ── Featured Collection ── */}
-      <div className="home-featured">
-        {isLoading && <LoadingSpinner message="Loading featured collection..." />}
+      <section className="wrap home-featured">
+        <div className="page-head">
+          <h2>Featured shirts</h2>
+          <Link to="/products" className="link">See all shirts</Link>
+        </div>
+        {isLoading && <LoadingSpinner message="Loading shirts..." />}
         {!isLoading && error && <ErrorMessage message={error} onRetry={refetch} />}
-        {!isLoading && !error && featuredProducts && (
-          <ProductGrid
-            products={featuredProducts}
-            title="Featured Collection"
-            subtitle="Hand-picked by our style experts."
-            eyebrow="Curated for you"
-            columns={3}
-          />
-        )}
-      </div>
+        {!isLoading && !error && featured && <ProductGrid products={featured.slice(0, 8)} />}
+      </section>
 
-      {/* ── Aam Admii Promise Banner ── */}
-      <section className="promise-banner">
-        <div
-          className="promise-banner__bg"
-          style={{ backgroundImage: `url(${promoUrl})` }}
-        />
-        <div className="promise-banner__overlay" />
-        <div className="promise-banner__content">
-          <p className="promise-banner__eyebrow">The Aam Admii Promise</p>
-          <h2 className="promise-banner__title">Every Shirt.<br />Perfectly Crafted.</h2>
-          <p className="promise-banner__sub">
-            We use only the finest fabrics sourced from certified mills.
-            Each shirt goes through 47 quality checks before it reaches you.
-          </p>
-          <button className="btn-primary" onClick={() => navigate('/products')}>
-            Shop Full Collection
-          </button>
+      <section className="cats">
+        <div className="wrap">
+          <div className="page-head"><h2>Shop by style</h2></div>
+          <div className="cats__row">
+            {CATEGORIES.map(({ label, cat, desc, height, img }) => (
+              <Link key={cat} to={`/products?category=${cat}`} className="cat">
+                <span className="cat__stage">
+                  <img src={img} alt="" loading="lazy" style={{ height: `${height}%` }} />
+                </span>
+                <span className="cat__label dotted">{label}</span>
+                <span className="cat__desc">{desc}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ── Category Teasers ── */}
-      <section className="cat-teasers">
-        <div className="cat-teasers__inner">
-          <div className="cat-teasers__header">
-            <p className="cat-teasers__eyebrow">Browse By Style</p>
-            <h2 className="cat-teasers__title">Shop the Range</h2>
-          </div>
-          <div className="cat-teasers__grid">
-            {[
-              { img: article1, label: 'Formal', cat: 'formal', desc: 'Boardroom-ready.' },
-              { img: article2, label: 'Casual', cat: 'casual', desc: 'Relaxed perfection.' },
-              { img: article3, label: 'Premium', cat: 'premium', desc: 'Uncompromised quality.' },
-            ].map(({ img, label, cat, desc }) => (
-              <div
-                key={cat}
-                className="cat-card"
-                onClick={() => navigate(`/products?category=${cat}`)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={e => e.key === 'Enter' && navigate(`/products?category=${cat}`)}
-              >
-                <div className="cat-card__img-wrap">
-                  <img src={img} alt={label} className="cat-card__img" />
-                  <div className="cat-card__overlay" />
-                </div>
-                <div className="cat-card__content">
-                  <p className="cat-card__desc">{desc}</p>
-                  <h3 className="cat-card__label">{label}</h3>
-                  <span className="cat-card__cta">
-                    Shop Now 
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: '4px' }}>
-                      <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-                    </svg>
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+      <section className="wrap ask">
+        <div className="ask__panel">
+          <Logo variant="mark" className="ask__mark" />
+          <h2>Not sure about your size?</h2>
+          <p>Send us your chest and collar measurements on WhatsApp and we'll tell you which size to order.</p>
+          <a href={BRAND.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--white">
+            Message {BRAND.phone}
+          </a>
         </div>
       </section>
     </>
@@ -115,216 +80,32 @@ function HomePage() {
 }
 
 const homeCSS = `
-  .home-featured {
-    background: var(--color-bg);
-  }
+  .terms { padding-top: clamp(44px, 6vw, 80px); }
+  .terms p { max-width: 24em; font-family: var(--font-display); font-size: clamp(1.6rem, 3.3vw, 2.5rem); font-weight: 600; line-height: 1.18; color: var(--grey-3); }
+  .terms strong { font-weight: 750; color: var(--ink); }
 
-  /* ── Promise Banner ── */
-  .promise-banner {
-    position: relative;
-    min-height: 400px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  @media (min-width: 768px) {
-    .promise-banner { min-height: 520px; }
-  }
-  @media (max-width: 480px) {
-    .promise-banner__content { padding: 40px 16px; }
-  }
-  .promise-banner__bg {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    transform: scale(1.05);
-    transition: transform 8s ease;
-  }
-  .promise-banner:hover .promise-banner__bg { transform: scale(1); }
-  .promise-banner__overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(0,0,0,0.95) 0%,
-      rgba(0,0,0,0.7) 100%
-    );
-  }
-  .promise-banner__content {
-    position: relative;
-    z-index: 2;
-    max-width: 640px;
-    text-align: center;
-    padding: 60px 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-  }
-  .promise-banner__eyebrow {
-    font-size: 0.65rem;
-    font-weight: 800;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: var(--color-gold);
-    margin: 0;
-    font-family: var(--font-body);
-  }
-  .promise-banner__title {
-    font-family: var(--font-display);
-    font-size: clamp(1.8rem, 8vw, 3.2rem);
-    font-weight: 900;
-    color: #ffffff;
-    line-height: 1.1;
-    margin: 0;
-  }
-  .promise-banner__sub {
-    font-size: 0.9rem;
-    color: var(--color-text-secondary);
-    line-height: 1.6;
-    max-width: 440px;
-    margin: 0;
-  }
+  .home-featured { padding-top: var(--section); padding-bottom: var(--section); }
 
-  /* ── Category Teasers ── */
-  .cat-teasers {
-    background: var(--color-bg-elevated);
-    padding: 80px 0;
-  }
-  .cat-teasers__inner {
-    max-width: var(--container-max);
-    margin: 0 auto;
-    padding: 0 20px;
-  }
-  .cat-teasers__header {
-    text-align: center;
-    margin-bottom: 48px;
-  }
-  .cat-teasers__eyebrow {
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: var(--color-gold);
-    margin-bottom: 12px;
-    font-family: var(--font-body);
-  }
-  .cat-teasers__title {
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    font-weight: 800;
-    color: var(--color-text-primary);
-    margin: 0;
-  }
-  .cat-teasers__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  @media (min-width: 640px) {
-    .cat-teasers__grid { grid-template-columns: repeat(3, 1fr); }
-  }
-  @media (max-width: 480px) {
-    .cat-teasers { padding: 48px 0; }
-  }
+  .cats { background: var(--white); padding: var(--section) 0; }
+  .cats__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .cat { display: flex; flex-direction: column; text-decoration: none; }
+  .cat__stage { display: flex; align-items: flex-end; height: clamp(230px, 48vw, 560px); padding-right: clamp(8px, 2vw, 24px); border-bottom: clamp(5px, 0.7vw, 9px) solid var(--ink); }
+  .cat:last-child .cat__stage { padding-right: 0; }
+  .cat__stage img { width: 100%; object-fit: cover; object-position: 50% 30%; border-radius: clamp(48px, 9vw, 116px) 0 0 0; transition: height var(--slow) var(--ease); }
+  .cat__label { align-self: flex-start; margin-top: 12px; padding-bottom: 14px; font-family: var(--font-display); font-size: clamp(1.4rem, 3.4vw, 2.4rem); font-weight: 750; line-height: 1.1; }
+  .cat__label::after { width: 10px; height: 10px; margin-left: -5px; bottom: 0; }
+  .cat:hover .cat__label::after, .cat:focus-visible .cat__label::after { transform: scale(1); }
+  .cat__desc { padding-right: 12px; font-size: var(--text-sm); line-height: 1.35; color: var(--grey-3); }
 
-  .cat-card {
-    position: relative;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-    aspect-ratio: 3 / 4;
-    border: 1px solid var(--color-border);
-    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1),
-                box-shadow 0.4s ease,
-                border-color 0.3s ease;
-  }
-  .cat-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 16px 40px rgba(0,0,0,0.12), 0 0 0 1px var(--color-gold-glow);
-    border-color: var(--color-gold-glow);
-  }
-  .cat-card__img-wrap {
-    position: absolute;
-    inset: 0;
-  }
-  .cat-card__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
-  }
-  .cat-card:hover .cat-card__img { transform: scale(1.06); }
-  .cat-card__overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      rgba(0,0,0,0.9) 0%,
-      rgba(0,0,0,0.2) 60%,
-      transparent 100%
-    );
-    transition: background 0.3s ease;
-  }
-  .cat-card__content {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 24px 20px;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .cat-card__desc {
-    font-size: 0.72rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--color-gold);
-    opacity: 0.85;
-    margin: 0;
-    font-family: var(--font-body);
-    font-weight: 700;
-  }
-  .cat-card__label {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 900;
-    color: #ffffff;
-    margin: 0;
-    line-height: 1.1;
-  }
-  .cat-card__cta {
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--color-gold);
-    font-family: var(--font-body);
-    opacity: 0;
-    transform: translateX(-6px);
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    margin-top: 4px;
-  }
-  .cat-card:hover .cat-card__cta {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  /* Mobile: show CTA always (touch devices have no hover) */
-  @media (hover: none) {
-    .cat-card__cta {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-  /* Touch active feedback */
-  .cat-card:active {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-  }
+  .ask { padding-top: var(--section); padding-bottom: var(--section); }
+  .ask__panel { position: relative; overflow: hidden; background: var(--red); color: var(--white); border-radius: var(--cut-xl); padding: clamp(64px, 9vw, 112px) clamp(24px, 7vw, 96px) clamp(40px, 6vw, 80px); }
+  .ask__panel h2 { position: relative; max-width: 11em; font-size: var(--text-3xl); }
+  .ask__panel p { position: relative; max-width: 40ch; margin: 16px 0 28px; font-size: var(--text-lg); line-height: 1.45; }
+  .ask__mark { position: absolute; right: -3%; bottom: -34%; width: min(56%, 620px); color: var(--red-deep); }
+  .ask__mark .logo__dot { fill: var(--white); }
+  .ask .btn { font-variant-numeric: tabular-nums; }
+  .ask__panel :focus-visible { outline-color: var(--white); }
+  @media (max-width: 760px) { .ask__mark { display: none; } }
 `;
 
 export default HomePage;
