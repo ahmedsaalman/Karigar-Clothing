@@ -11,6 +11,8 @@ import LogoLoader from '../components/LogoLoader';
 function RootLayout() {
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
+  // These go on to load products, so the loader stays the same throughout
+  const loadsProducts = pathname === '/' || pathname.startsWith('/products');
 
   // Start each page at the top; Back and Forward keep the browser's own position
   useEffect(() => {
@@ -24,7 +26,7 @@ function RootLayout() {
       <Header />
       <main id="main" className="shell__main">
         <ErrorBoundary>
-          <Suspense fallback={<LogoLoader type={pathname.startsWith('/products') ? 'catalogue' : 'page'} />}>
+          <Suspense fallback={<LogoLoader type={loadsProducts ? 'catalogue' : 'page'} />}>
             <div key={pathname} className="shell__page">
               <Outlet />
             </div>

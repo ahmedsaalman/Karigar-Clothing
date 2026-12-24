@@ -98,7 +98,7 @@ Use `src/components/Logo.jsx`. Source files are in `logo/`.
 
 - The hero stems rise and the dot drops, once. The header dot hops on hover. That is the brand motion; don't add scroll reveals or lift-on-hover.
 - Otherwise use `--fast` for feedback and `--slow` for size changes. `prefers-reduced-motion` is handled globally.
-- Loading always shows the logo, through `LogoLoader`. `type="catalogue"` (the dot circles the mark) is for products; `type="page"`, the default, is for everything else. `Preloader` is the first-visit screen. Don't add other spinners or plain "Loading" text.
+- Loading always shows the logo, through `LogoLoader`. `type="catalogue"` (the dot circles the mark) is for products, through `useCatalogueLoader` so the dot always finishes its turn; `type="page"`, the default, is for everything else. `Preloader` is the first-visit screen. Don't add other spinners or plain "Loading" text.
 
 ## Copy
 

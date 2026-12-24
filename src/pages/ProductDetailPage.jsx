@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import LogoLoader from '../components/LogoLoader';
+import useCatalogueLoader from '../hooks/useCatalogueLoader';
 import ErrorMessage from '../components/ErrorMessage';
 import Badge from '../components/Badge';
 import PriceDisplay, { formatPrice } from '../components/PriceDisplay';
@@ -28,6 +29,7 @@ function ProductDetailPage() {
 
   const [product, setProduct] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const loader = useCatalogueLoader(isLoading);
   const [error, setError] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedColor, setSelectedColor] = useState(0);
@@ -76,7 +78,7 @@ function ProductDetailPage() {
     setTimeout(() => setAddedToCart(false), 1500);
   }
 
-  if (isLoading) return <LogoLoader type="catalogue" message="Loading shirt..." />;
+  if (loader) return <LogoLoader {...loader} message="Loading shirt..." />;
   if (error || !product) return <ErrorMessage message={error || 'Product not found.'} onRetry={() => navigate(0)} />;
 
   const images = (product.images?.length ? product.images : [product.image]).map(getAssetUrl);
