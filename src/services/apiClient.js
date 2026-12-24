@@ -43,6 +43,8 @@ async function request(path, options = {}, retryOn401 = true) {
     ...options,
     headers,
     credentials: 'include',
+    // Made here so a retry after a refresh gets the full time again
+    ...(options.timeoutMs && { signal: AbortSignal.timeout(options.timeoutMs) }),
   });
 
   // A 401 from login means wrong credentials, not an expired session
@@ -81,10 +83,17 @@ async function request(path, options = {}, retryOn401 = true) {
 // request within this tab, and take a lock so other tabs wait their turn.
 let pendingRefresh = null;
 
+// The page waits for the session check, so it must never hang. A request gives
+// up first, which frees the lock before the tabs waiting for it give up too.
+export const SESSION_TIMEOUT_MS = 8000;
+const LOCK_TIMEOUT_MS = 10000;
+
 export function refreshAccessToken() {
   if (!pendingRefresh) {
     const run = navigator.locks
-      ? navigator.locks.request('aamadmii_refresh', requestNewToken)
+      ? navigator.locks
+        .request('aamadmii_refresh', { signal: AbortSignal.timeout(LOCK_TIMEOUT_MS) }, requestNewToken)
+        .catch(() => false)
       : requestNewToken();
     pendingRefresh = run.finally(() => { pendingRefresh = null; });
   }
@@ -96,6 +105,7 @@ async function requestNewToken() {
     const response = await fetch(`${API_BASE_URL}/auth/refresh-token`, {
       method: 'POST',
       credentials: 'include',
+      signal: AbortSignal.timeout(SESSION_TIMEOUT_MS),
     });
     if (response.status === 401) setAccessToken(null);
     if (!response.ok) return false;
@@ -128,8 +138,8 @@ export function sendBeaconJson(path, data) {
   }).catch(() => {});
 }
 
-export function getRequest(path) {
-  return request(path, { method: 'GET' });
+export function getRequest(path, options) {
+  return request(path, { ...options, method: 'GET' });
 }
 
 export function postRequest(path, data) {

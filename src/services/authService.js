@@ -5,6 +5,7 @@ import {
   hasAccessToken,
   refreshAccessToken,
   registerUnauthorizedHandler,
+  SESSION_TIMEOUT_MS,
 } from './apiClient';
 
 async function register(name, email, password, roleSecret) {
@@ -22,7 +23,7 @@ async function login(email, password) {
 async function getMe() {
   // With a stored token, ask directly: the client refreshes only if it expired
   if (!hasAccessToken() && !(await refreshAccessToken())) return null;
-  const data = await getRequest('/auth/me');
+  const data = await getRequest('/auth/me', { timeoutMs: SESSION_TIMEOUT_MS });
   return data.user;
 }
 
